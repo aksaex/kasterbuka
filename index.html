@@ -1,0 +1,2222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KasTerbuka — Buku Kas Kolektif &amp; Pembayaran QRIS untuk Grup WhatsApp</title>
+<meta name="description" content="Kumpulkan patungan grup WhatsApp ke buku kas QRIS transparan. Pembayar tanpa install dan tanpa login. Lintas bank &amp; e-wallet via QRIS, buku kas publik append-only, AI Copilot sebagai akselerator UX.">
+<meta name="theme-color" content="#0B2545">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        ink: '#0B2545',
+        ink600: '#133A63',
+        trust: '#0F766E',
+        trust400: '#14B8A6',
+        paid: '#059669'
+      },
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+      },
+      boxShadow: {
+        soft: '0 1px 2px rgba(11,37,69,.04), 0 10px 30px -10px rgba(11,37,69,.12)'
+      }
+    }
+  }
+}
+</script>
+<style>
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+  body { -webkit-font-smoothing: antialiased; }
+  .tab-btn { border-bottom-color: transparent; color: #64748b; }
+  .tab-btn.active { border-bottom-color: #0B2545; color: #0B2545; background: #ffffff; }
+  .tab-btn.active .tab-num { background: #0B2545; color: #ffffff; }
+  .preset-active { background: #0B2545 !important; color: #ffffff !important; border-color: #0B2545 !important; }
+  .priv-active { background: #0B2545 !important; color: #ffffff !important; }
+  .calcmode-active { background: #0F766E !important; color: #ffffff !important; border-color: #0F766E !important; }
+  input[type="range"] { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: #E2E8F0; outline: none; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #0F766E; border: 3px solid #ffffff; box-shadow: 0 2px 8px rgba(15,118,110,.35); cursor: pointer; }
+  input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #0F766E; border: 3px solid #ffffff; box-shadow: 0 2px 8px rgba(15,118,110,.35); cursor: pointer; }
+  .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scroll-thin::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spin { animation: spin 0.9s linear infinite; }
+  @keyframes pulseDot { 0%,100% { opacity: .25 } 50% { opacity: 1 } }
+  .dot { animation: pulseDot 1s infinite; }
+  .grid-bg {
+    background-image: linear-gradient(to right, rgba(11,37,69,.06) 1px, transparent 1px),
+                      linear-gradient(to bottom, rgba(11,37,69,.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+</style>
+</head>
+<body class="bg-white font-sans text-slate-700 antialiased">
+
+<!-- ================= NAVBAR ================= -->
+<header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200">
+  <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+    <a href="#top" class="flex items-center gap-2.5 shrink-0">
+      <span class="w-9 h-9 rounded-xl bg-ink text-white grid place-items-center font-extrabold text-sm tracking-tight">KT</span>
+      <span class="font-extrabold text-ink tracking-tight text-[17px]">KasTerbuka</span>
+    </a>
+    <nav class="hidden md:flex items-center gap-7 text-[13px] font-semibold text-slate-600">
+      <a href="#demo" class="hover:text-ink transition">Demo</a>
+      <a href="#beda" class="hover:text-ink transition">Pembeda</a>
+      <a href="#arsitektur" class="hover:text-ink transition">Arsitektur</a>
+      <a href="#harga" class="hover:text-ink transition">Biaya</a>
+      <a href="#pilot" class="hover:text-ink transition">Pilot 30 Hari</a>
+    </nav>
+    <a href="#pilot" class="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-ink text-white text-[13px] font-semibold px-3.5 py-2.5 hover:bg-ink600 transition">
+      Daftar Pilot
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </a>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section id="top" class="relative overflow-hidden bg-white">
+  <div class="absolute inset-0 grid-bg pointer-events-none"></div>
+  <div class="relative max-w-6xl mx-auto px-4 pt-14 pb-16 md:pt-20 md:pb-24">
+    <div class="max-w-3xl">
+      <div class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-500">
+        <span class="w-1.5 h-1.5 rounded-full bg-paid"></span>
+        Pre-Seed · Parepare &amp; Makassar · Revisi V2.0
+      </div>
+
+      <h1 class="mt-5 text-[30px] leading-[1.12] sm:text-5xl sm:leading-[1.08] font-extrabold tracking-tight text-ink">
+        Kumpulkan Patungan Grup WA ke Buku Kas QRIS Transparan —
+        <span class="text-trust">Tanpa Install, Tanpa Login untuk Pembayar.</span>
+      </h1>
+
+      <p class="mt-5 text-[15px] sm:text-lg leading-relaxed text-slate-600 max-w-2xl">
+        Ubah chat daftar nama WhatsApp yang berantakan menjadi tautan bayar QRIS lintas bank &amp; e-wallet,
+        lengkap dengan <span class="font-semibold text-ink">buku kas publik append-only</span> yang bisa diaudit seluruh grup.
+        Cocok untuk kongsi / macceka-ceka: baju porseni, bukber, kado dosen, sampai kas rutin mabar olahraga.
+      </p>
+
+      <div class="mt-8 flex flex-col sm:flex-row gap-3">
+        <a href="#demo" class="inline-flex items-center justify-center gap-2 rounded-xl bg-ink text-white font-semibold text-[15px] px-6 py-4 hover:bg-ink600 transition shadow-soft">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></svg>
+          Coba Demo Interaktif (30 Detik)
+        </a>
+        <a href="#pilot" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white text-ink font-semibold text-[15px] px-6 py-4 hover:border-ink hover:bg-slate-50 transition">
+          Daftar Pilot Grup Gratis
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+
+      <!-- Trust strip -->
+      <div class="mt-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-3">
+          <svg class="w-4 h-4 text-trust shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          <span class="text-[12.5px] font-semibold text-ink leading-tight">0 Install &amp; 0 Login Pembayar</span>
+        </div>
+        <div class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-3">
+          <svg class="w-4 h-4 text-trust shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
+          <span class="text-[12.5px] font-semibold text-ink leading-tight">Lintas Bank &amp; E-Wallet via QRIS</span>
+        </div>
+        <div class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-3">
+          <svg class="w-4 h-4 text-trust shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
+          <span class="text-[12.5px] font-semibold text-ink leading-tight">Hybrid AI + Deterministic Ledger</span>
+        </div>
+        <div class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-3">
+          <svg class="w-4 h-4 text-trust shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.7 8.9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1 1 0 0 1 1.3 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+          <span class="text-[12.5px] font-semibold text-ink leading-tight">Kepatuhan PJP &amp; UU PDP</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Problem stats -->
+    <div class="mt-14 grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5">
+        <p class="text-3xl font-extrabold text-ink tracking-tight">±45 menit</p>
+        <p class="mt-1.5 text-[13px] leading-snug text-slate-600">Waktu koordinator menyalin nama, mencocokkan puluhan transfer bernominal identik, dan mencatat ulang ke Excel.</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-5">
+        <p class="text-3xl font-extrabold text-ink tracking-tight">&lt;15 detik</p>
+        <p class="mt-1.5 text-[13px] leading-snug text-slate-600">Target AI Copilot mengubah salinan chat WA berantakan menjadi halaman patungan siap terbit — dengan konfirmasi 1 klik.</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-5">
+        <p class="text-3xl font-extrabold text-ink tracking-tight">Rp 40 T</p>
+        <p class="mt-1.5 text-[13px] leading-snug text-slate-600">Estimasi TAM GMV patungan tahunan Indonesia — dihitung bottom-up dari 5 juta koordinator aktif, bukan angka makro.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DEMO SANDBOX ================= -->
+<section id="demo" class="bg-slate-50 border-y border-slate-200 py-16 md:py-24">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="max-w-2xl">
+      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-trust">Live Sandbox</p>
+      <h2 class="mt-3 text-3xl md:text-4xl font-extrabold tracking-tight text-ink">Coba sendiri alurnya. Tiga tab, satu state yang tersinkron real-time.</h2>
+      <p class="mt-4 text-[15px] leading-relaxed text-slate-600">
+        Ini bukan mockup gambar. Semua angka, status lunas, dan buku kas di bawah dihitung dari satu sumber data di browser Anda.
+        Mulai dari chat WA berantakan di Tab 1, bayar QRIS di Tab 2, lalu lihat jurnalnya di Tab 3.
+      </p>
+    </div>
+
+    <div class="mt-9 rounded-2xl border border-slate-200 bg-white shadow-soft overflow-hidden">
+      <!-- Tab bar -->
+      <div class="flex border-b border-slate-200 bg-slate-50/70 overflow-x-auto scroll-thin">
+        <button data-tab="1" class="tab-btn active flex-1 min-w-[120px] px-3 py-4 text-[12px] sm:text-[13px] font-semibold border-b-2 transition whitespace-nowrap">
+          <span class="inline-flex items-center gap-2">
+            <span class="tab-num w-5 h-5 rounded-md bg-slate-200 text-slate-600 text-[10px] font-mono grid place-items-center">1</span>
+            <span class="hidden sm:inline">AI Copilot Setup</span><span class="sm:hidden">AI Setup</span>
+          </span>
+        </button>
+        <button data-tab="2" class="tab-btn flex-1 min-w-[120px] px-3 py-4 text-[12px] sm:text-[13px] font-semibold border-b-2 transition whitespace-nowrap">
+          <span class="inline-flex items-center gap-2">
+            <span class="tab-num w-5 h-5 rounded-md bg-slate-200 text-slate-600 text-[10px] font-mono grid place-items-center">2</span>
+            <span class="hidden sm:inline">Halaman Bayar Anggota</span><span class="sm:hidden">Bayar</span>
+          </span>
+        </button>
+        <button data-tab="3" class="tab-btn flex-1 min-w-[120px] px-3 py-4 text-[12px] sm:text-[13px] font-semibold border-b-2 transition whitespace-nowrap">
+          <span class="inline-flex items-center gap-2">
+            <span class="tab-num w-5 h-5 rounded-md bg-slate-200 text-slate-600 text-[10px] font-mono grid place-items-center">3</span>
+            <span class="hidden sm:inline">Buku Kas Publik</span><span class="sm:hidden">Buku Kas</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- ============ PANEL 1 ============ -->
+      <div id="panel-1" class="p-4 sm:p-6 md:p-8">
+        <div class="grid lg:grid-cols-2 gap-6">
+
+          <!-- LEFT: INPUT -->
+          <div class="space-y-5">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Preset Cepat</label>
+              <div class="flex flex-wrap gap-2">
+                <button data-preset="porseni" class="preset-active rounded-lg border border-slate-300 bg-white px-3 py-2 text-[12px] font-semibold text-slate-700 hover:border-ink transition">Baju Porseni IPA 2 (Rp 120.000)</button>
+                <button data-preset="badminton" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-[12px] font-semibold text-slate-700 hover:border-ink transition">Mabar Badminton Kamis (Rp 35.000)</button>
+                <button data-preset="bukber" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-[12px] font-semibold text-slate-700 hover:border-ink transition">Bukber Geng Kantor (Rp 80.000)</button>
+              </div>
+            </div>
+
+            <div>
+              <label for="chat-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Chat WhatsApp Mentah (bisa diedit langsung)</label>
+              <textarea id="chat-input" rows="11" spellcheck="false"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 font-mono text-[12px] leading-relaxed text-slate-700 focus:outline-none focus:ring-2 focus:ring-trust/25 focus:border-trust focus:bg-white transition resize-y"></textarea>
+              <p class="mt-2 text-[11px] text-slate-400">Sertakan <span class="font-mono">Rp 120.000</span> agar nominal terbaca otomatis. Nomor HP akan di-masking.</p>
+            </div>
+
+            <fieldset>
+              <legend class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Skema Biaya Layanan (3% · min Rp 1.000 · maks Rp 5.000)</legend>
+              <div class="space-y-2">
+                <label class="flex items-start gap-2.5 rounded-xl border border-slate-200 p-3 cursor-pointer hover:border-trust transition has-[:checked]:border-trust has-[:checked]:bg-teal-50/60">
+                  <input type="radio" name="feemode" value="deduct" checked class="mt-0.5 accent-trust">
+                  <span>
+                    <span class="block text-[13px] font-semibold text-ink">Potong dari Dana Terkumpul</span>
+                    <span class="block text-[11.5px] text-slate-500 mt-0.5">Anggota membayar angka pas. Biaya layanan diambil dari total kas.</span>
+                  </span>
+                </label>
+                <label class="flex items-start gap-2.5 rounded-xl border border-slate-200 p-3 cursor-pointer hover:border-trust transition has-[:checked]:border-trust has-[:checked]:bg-teal-50/60">
+                  <input type="radio" name="feemode" value="add" class="mt-0.5 accent-trust">
+                  <span>
+                    <span class="block text-[13px] font-semibold text-ink">Tambahkan ke Pembayar</span>
+                    <span class="block text-[11.5px] text-slate-500 mt-0.5">Kas diterima utuh. Biaya layanan ditambahkan ke nominal anggota.</span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <button id="btn-process" class="w-full rounded-xl bg-trust text-white font-semibold text-[14px] px-4 py-4 hover:bg-teal-800 transition inline-flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></svg>
+              <span id="btn-process-label">Proses dengan AI Copilot (Zod + Guardrail)</span>
+            </button>
+            <div id="process-steps" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1.5"></div>
+          </div>
+
+          <!-- RIGHT: PREVIEW -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5">
+            <div id="pv-empty" class="flex flex-col items-center justify-center text-center py-16 px-4">
+              <div class="w-14 h-14 rounded-2xl bg-white border border-slate-200 grid place-items-center">
+                <svg class="w-6 h-6 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
+              </div>
+              <p class="mt-4 text-[13px] font-semibold text-slate-500">Pratinjau terstruktur muncul di sini</p>
+              <p class="mt-1 text-[12px] text-slate-400 max-w-[240px]">Tekan tombol proses untuk mengekstrak chat WA menjadi data patungan yang tervalidasi skema.</p>
+            </div>
+
+            <div id="pv-body" class="hidden space-y-4">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-md">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                  Zod Schema Valid
+                </span>
+                <span class="text-[11px] font-mono text-slate-400"><span id="pv-count">0</span> anggota terdeteksi</span>
+              </div>
+
+              <div>
+                <label class="block text-[10.5px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Judul Halaman Patungan</label>
+                <input id="pv-title" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-[14px] font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-trust/25 focus:border-trust transition">
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[10.5px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nominal / Anggota (Rp)</label>
+                  <input id="pv-amount" type="number" min="1000" step="1000" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-[14px] font-mono font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-trust/25 focus:border-trust transition">
+                </div>
+                <div>
+                  <label class="block text-[10.5px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Biaya Layanan</label>
+                  <div id="pv-fee" class="w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2.5 text-[14px] font-mono font-semibold text-slate-600">—</div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[10.5px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Daftar Anggota Terstruktur</label>
+                <div id="pv-members" class="rounded-lg border border-slate-200 bg-white p-1 max-h-52 overflow-y-auto scroll-thin"></div>
+              </div>
+
+              <div class="flex items-start gap-2.5 rounded-lg bg-teal-50 border border-teal-200 px-3 py-2.5">
+                <svg class="w-4 h-4 text-trust mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.7 8.9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1 1 0 0 1 1.3 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+                <p class="text-[11.5px] leading-snug text-teal-900">Nomor HP otomatis di-masking sesuai <span class="font-bold">UU PDP</span>. Tidak ada data pribadi yang tampil di halaman publik.</p>
+              </div>
+
+              <button id="pv-publish" class="w-full rounded-xl bg-ink text-white font-semibold text-[13.5px] px-4 py-3.5 hover:bg-ink600 transition inline-flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
+                Konfirmasi 1 Klik (Human-in-the-Loop) &amp; Terbitkan Link
+              </button>
+
+              <div id="pv-result" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                <div class="flex items-center gap-2 text-emerald-800">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span class="text-[12px] font-bold uppercase tracking-wider">Link Terbit</span>
+                </div>
+                <div class="mt-2.5 flex items-center gap-2 rounded-lg bg-white border border-emerald-200 px-3 py-2.5">
+                  <span class="font-mono text-[12.5px] font-semibold text-ink truncate flex-1">kasterbuka.id/<span id="pv-slug"></span></span>
+                  <button id="pv-copy" class="shrink-0 rounded-md bg-slate-100 hover:bg-slate-200 p-1.5 transition" aria-label="Salin link">
+                    <svg class="w-3.5 h-3.5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  </button>
+                </div>
+                <button id="pv-goto2" class="mt-3 w-full rounded-lg bg-emerald-600 text-white text-[13px] font-semibold px-4 py-2.5 hover:bg-emerald-700 transition inline-flex items-center justify-center gap-1.5">
+                  Buka Halaman Bayar (Tab 2)
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ PANEL 2 ============ -->
+      <div id="panel-2" class="hidden p-4 sm:p-6 md:p-8">
+        <div id="t2-empty" class="rounded-xl border border-dashed border-slate-300 bg-slate-50 py-14 px-6 text-center">
+          <p class="text-[14px] font-semibold text-slate-600">Halaman bayar belum terbit.</p>
+          <p class="mt-1.5 text-[13px] text-slate-500">Jalankan AI Copilot di Tab 1 dan tekan "Terbitkan Link" untuk melihat halaman bayar anggota.</p>
+          <button data-goto="1" class="mt-5 rounded-lg bg-ink text-white text-[13px] font-semibold px-4 py-2.5 hover:bg-ink600 transition">Ke Tab 1 — AI Copilot Setup</button>
+        </div>
+
+        <div id="t2-live" class="hidden space-y-6">
+          <div class="grid lg:grid-cols-5 gap-6">
+            <!-- WA bubble + info -->
+            <div class="lg:col-span-2 space-y-4">
+              <div class="rounded-2xl bg-[#ECE5DD] p-4">
+                <div class="max-w-full ml-auto bg-[#DCF8C6] rounded-xl rounded-tr-sm p-3 shadow-sm">
+                  <p class="text-[13px] leading-relaxed text-slate-800">
+                    Cek ini geng, biar gak ribet nagih 🙏<br>
+                    <span class="font-semibold">Patungan <span id="t2-title"></span></span><br>
+                    <span class="text-trust underline break-all">kasterbuka.id/<span id="t2-slug"></span></span><br>
+                    Tinggal pilih nama, bayar QRIS, langsung lunas ✅
+                  </p>
+                  <p class="text-[10px] text-slate-500 text-right mt-1.5">09:41 ✓✓</p>
+                </div>
+                <p class="mt-3 text-[11px] text-slate-500 font-mono text-right">Anggota tidak perlu install aplikasi / login</p>
+              </div>
+
+              <div class="rounded-xl border border-slate-200 bg-white p-4">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Nominal Patungan</p>
+                <p class="mt-1.5 text-2xl font-extrabold text-ink font-mono" id="t2-amount"></p>
+                <p class="mt-1 text-[11.5px] text-slate-500" id="t2-feeline"></p>
+              </div>
+            </div>
+
+            <!-- member list -->
+            <div class="lg:col-span-3">
+              <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
+                <div>
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Papan Lunas — Kontrol Privasi</p>
+                  <div class="mt-2 inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
+                    <button data-priv="full" class="priv-active rounded-md px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition">Nama Lengkap</button>
+                    <button data-priv="initial" class="rounded-md px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition">Inisial (A. S.)</button>
+                    <button data-priv="number" class="rounded-md px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition">Nomor Urut (#01)</button>
+                  </div>
+                </div>
+                <div class="relative sm:w-52">
+                  <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input id="t2-search" type="search" placeholder="Cari nama..." class="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-2.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-trust/25 focus:border-trust transition">
+                </div>
+              </div>
+              <div id="t2-list" class="mt-4 space-y-2"></div>
+              <p class="mt-3 text-[11px] text-slate-400">Klik nama yang belum lunas untuk membuka QRIS dinamis. Tidak ada akun yang dibuat.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ PANEL 3 ============ -->
+      <div id="panel-3" class="hidden p-4 sm:p-6 md:p-8">
+        <div id="t3-empty" class="rounded-xl border border-dashed border-slate-300 bg-slate-50 py-14 px-6 text-center">
+          <p class="text-[14px] font-semibold text-slate-600">Buku kas belum ada isinya.</p>
+          <p class="mt-1.5 text-[13px] text-slate-500">Terbitkan link di Tab 1, lalu simulasikan pembayaran di Tab 2. Buku kas akan terisi otomatis.</p>
+          <button data-goto="1" class="mt-5 rounded-lg bg-ink text-white text-[13px] font-semibold px-4 py-2.5 hover:bg-ink600 transition">Ke Tab 1 — AI Copilot Setup</button>
+        </div>
+
+        <div id="t3-live" class="hidden space-y-6">
+          <!-- KPI -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="rounded-xl border border-slate-200 bg-white p-4">
+              <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Total Terkumpul</p>
+              <p id="kpi-total" class="mt-1 text-[22px] font-extrabold text-ink font-mono leading-tight">Rp 0</p>
+              <p id="kpi-total-sub" class="mt-1 text-[11px] text-slate-500"></p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-4">
+              <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Saldo Kas Bersih</p>
+              <p id="kpi-saldo" class="mt-1 text-[22px] font-extrabold text-ink font-mono leading-tight">Rp 0</p>
+              <p id="kpi-saldo-sub" class="mt-1 text-[11px] text-slate-500"></p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-4">
+              <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Progres Lunas</p>
+              <p id="kpi-progress" class="mt-1 text-[22px] font-extrabold text-ink font-mono leading-tight">0/0</p>
+              <div class="mt-2 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                <div id="kpi-bar" class="h-full rounded-full bg-paid transition-all duration-500" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="deficit-banner" class="hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[12.5px] text-amber-900">
+            <span class="font-bold">Defisit kas.</span> Pengeluaran melebihi dana terkumpul — di lapangan ini berarti koordinator menalangi dana pribadi. Ini friksi yang ingin dihapus KasTerbuka.
+          </div>
+
+          <!-- Actions -->
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-reminder" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[12.5px] font-semibold text-ink hover:border-ink hover:bg-slate-50 transition inline-flex items-center gap-2">
+              <svg class="w-4 h-4 text-trust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              Buat Pengingat WA Sopan (AI + SQL)
+            </button>
+            <button id="btn-cash" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[12.5px] font-semibold text-ink hover:border-ink hover:bg-slate-50 transition inline-flex items-center gap-2">
+              <svg class="w-4 h-4 text-trust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+              Catat Tunai Hibrida
+            </button>
+            <button id="btn-receipt" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[12.5px] font-semibold text-ink hover:border-ink hover:bg-slate-50 transition inline-flex items-center gap-2">
+              <svg class="w-4 h-4 text-trust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+              Simulasikan Upload Foto Nota UMKM
+            </button>
+            <button id="btn-disburse" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[12.5px] font-semibold text-ink hover:border-ink hover:bg-slate-50 transition inline-flex items-center gap-2">
+              <svg class="w-4 h-4 text-trust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10"/><path d="M19 21V10"/><path d="M3 10h18"/><path d="m12 3 9 5H3z"/></svg>
+              Cairkan Dana (Deferred e-KYC)
+            </button>
+            <button id="btn-reset" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[12.5px] font-semibold text-slate-600 hover:border-ink hover:bg-slate-50 transition inline-flex items-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+              Reset Demo
+            </button>
+          </div>
+
+          <!-- Ledger -->
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <h3 class="text-[13px] font-bold text-ink">Buku Kas Permanen (Append-Only Ledger)</h3>
+              <span class="text-[10.5px] font-mono text-slate-400">tidak ada hapus permanen · koreksi via entri pembalik</span>
+            </div>
+            <div id="ledger-list" class="rounded-xl border border-slate-200 bg-white overflow-hidden"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="mt-4 text-[11.5px] text-slate-400 max-w-3xl">
+      Catatan kejujuran: semua angka di sandbox ini dihitung deterministik di browser Anda menggunakan integer Rupiah.
+      AI hanya dipakai untuk mengekstrak teks chat menjadi struktur data — tidak pernah untuk menghitung uang.
+    </p>
+  </div>
+</section>
+
+<!-- ================= PEMBEDA ================= -->
+<section id="beda" class="bg-white py-16 md:py-24">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="max-w-2xl">
+      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-trust">Peta Kompetisi Nyata</p>
+      <h2 class="mt-3 text-3xl md:text-4xl font-extrabold tracking-tight text-ink">Kami tidak membandingkan diri dengan Excel semata.</h2>
+      <p class="mt-4 text-[15px] leading-relaxed text-slate-600">
+        Tautan pembayaran tanpa install dan OCR struk bukan keunggulan yang tidak bisa ditiru. Karena itu posisi KasTerbuka
+        diukur terhadap seluruh alternatif nyata yang ada di ponsel pengguna Indonesia hari ini.
+      </p>
+    </div>
+
+    <div class="mt-9 rounded-2xl border border-slate-200 bg-white shadow-soft overflow-hidden">
+      <div class="overflow-x-auto scroll-thin">
+        <table class="w-full min-w-[860px] text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200">
+              <th class="px-4 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">Alternatif / Kompetitor</th>
+              <th class="px-4 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">Wajib Akun / App?</th>
+              <th class="px-4 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">Lintas Bank &amp; E-Wallet</th>
+              <th class="px-4 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">Buku Kas Publik &amp; Nota</th>
+              <th class="px-4 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">Mode Kas Rutin</th>
+              <th class="px-4 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">AI Chat → Link</th>
+              <th class="px-4 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">Struktur Biaya</th>
+            </tr>
+          </thead>
+          <tbody class="text-[12.5px] text-slate-600">
+            <tr class="border-b border-slate-100">
+              <td class="px-4 py-3.5 font-semibold text-ink">Split Bill Dompet Digital<br><span class="font-normal text-slate-400 text-[11.5px]">GoPay, DANA, OVO, ShopeePay</span></td>
+              <td class="px-4 py-3.5">Ya (ekosistem masing-masing)</td>
+              <td class="px-4 py-3.5">Terbatas — cenderung closed-loop</td>
+              <td class="px-4 py-3.5">Tidak (hanya bagi tagihan)</td>
+              <td class="px-4 py-3.5">Tidak</td>
+              <td class="px-4 py-3.5">Tidak (OCR struk personal)</td>
+              <td class="px-4 py-3.5">Gratis internal / biaya antar-bank</td>
+            </tr>
+            <tr class="border-b border-slate-100">
+              <td class="px-4 py-3.5 font-semibold text-ink">Payment Link &amp; Creator Tool<br><span class="font-normal text-slate-400 text-[11.5px]">Mayar, Lynk.id, Xendit Link</span></td>
+              <td class="px-4 py-3.5">Tidak (pembayar via web)</td>
+              <td class="px-4 py-3.5">Ya (QRIS / VA)</td>
+              <td class="px-4 py-3.5">Tidak (fokus jualan / checkout)</td>
+              <td class="px-4 py-3.5">Terbatas (billing bisnis)</td>
+              <td class="px-4 py-3.5">Tidak (isi form manual)</td>
+              <td class="px-4 py-3.5">±2–5% per transaksi / langganan</td>
+            </tr>
+            <tr class="border-b border-slate-100">
+              <td class="px-4 py-3.5 font-semibold text-ink">Split Bill Global<br><span class="font-normal text-slate-400 text-[11.5px]">Splitwise / Tricount</span></td>
+              <td class="px-4 py-3.5">Ya (wajib daftar &amp; instal)</td>
+              <td class="px-4 py-3.5">Tidak terintegrasi QRIS lokal</td>
+              <td class="px-4 py-3.5">Catatan saja, tanpa eksekusi bayar</td>
+              <td class="px-4 py-3.5">Terbatas</td>
+              <td class="px-4 py-3.5">Tidak</td>
+              <td class="px-4 py-3.5">Freemium (batas entri)</td>
+            </tr>
+            <tr class="border-b border-slate-100">
+              <td class="px-4 py-3.5 font-semibold text-ink">Google Sheets + Form + Transfer Manual WA</td>
+              <td class="px-4 py-3.5">Tidak</td>
+              <td class="px-4 py-3.5">Ya (manual cek mutasi)</td>
+              <td class="px-4 py-3.5">Manual, tidak real-time</td>
+              <td class="px-4 py-3.5">Manual</td>
+              <td class="px-4 py-3.5">Tidak</td>
+              <td class="px-4 py-3.5">Gratis — biaya waktu ±45 menit/acara</td>
+            </tr>
+            <tr class="bg-teal-50/70">
+              <td class="px-4 py-3.5 font-extrabold text-trust">KasTerbuka</td>
+              <td class="px-4 py-3.5 font-semibold text-ink">Tidak — 0 install, 0 login</td>
+              <td class="px-4 py-3.5 font-semibold text-ink">Ya — QRIS semua bank &amp; e-wallet</td>
+              <td class="px-4 py-3.5 font-semibold text-ink">Ya — append-only ledger + galeri nota</td>
+              <td class="px-4 py-3.5 font-semibold text-ink">Ya — kas rutin &amp; mabar</td>
+              <td class="px-4 py-3.5 font-semibold text-ink">Ya — Chat-to-Link + Struk</td>
+              <td class="px-4 py-3.5 font-semibold text-ink">3% (min Rp 1rb, maks Rp 5rb)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="mt-6 grid md:grid-cols-3 gap-4">
+      <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-trust">Pembeda 1</p>
+        <p class="mt-2 text-[14px] font-bold text-ink">0 Akun / Install Lintas Bank</p>
+        <p class="mt-1.5 text-[12.5px] leading-relaxed text-slate-600">Pembayar cukup klik tautan, pilih nama, lalu scan QRIS dari aplikasi bank atau dompet digital apa pun.</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-trust">Pembeda 2</p>
+        <p class="mt-2 text-[14px] font-bold text-ink">Buku Kas Publik Append-Only</p>
+        <p class="mt-1.5 text-[12.5px] leading-relaxed text-slate-600">Tidak ada hapus permanen. Koreksi hanya lewat entri pembalik berjejak audit, lengkap dengan galeri foto nota.</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-trust">Pembeda 3</p>
+        <p class="mt-2 text-[14px] font-bold text-ink">Mode Kas Rutin &amp; AI Chat-to-Link</p>
+        <p class="mt-1.5 text-[12.5px] leading-relaxed text-slate-600">Satu halaman untuk siklus mingguan/bulanan, ditambah ekstraksi chat WA &amp; struk UMKM sebagai akselerator input.</p>
+      </div>
+    </div>
+
+    <div class="mt-6 rounded-2xl border border-slate-200 bg-ink text-white p-6">
+      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-trust400">Pertanyaan Sulit Investor</p>
+      <p class="mt-2 text-lg font-bold leading-snug">Bagaimana jika GoPay atau ShopeePay meniru fitur ini besok?</p>
+      <div class="mt-4 grid md:grid-cols-2 gap-5">
+        <div>
+          <p class="text-[12.5px] font-bold text-white">Benturan insentif bisnis (counter-positioning)</p>
+          <p class="mt-1.5 text-[12.5px] leading-relaxed text-slate-300">Dompet digital besar punya mandat menjaga saldo di dalam ekosistem tertutup. Membuka alur pembayaran lintas bank kompetitor dan membangun papan akuntansi komunitas tidak selaras dengan prioritas retensi super-app mereka.</p>
+        </div>
+        <div>
+          <p class="text-[12.5px] font-bold text-white">Benteng pertahanan bukan di fitur</p>
+          <p class="mt-1.5 text-[12.5px] leading-relaxed text-slate-300">Kami tidak mengklaim fitur sebagai moat. Pertahanan dibangun bertahap: Trust Ledger &amp; reputasi koordinator (2027), Social Financial Graph (2028), lalu jaringan distribusi &amp; vendor UMKM (2029).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ARSITEKTUR ================= -->
+<section id="arsitektur" class="bg-slate-50 border-y border-slate-200 py-16 md:py-24">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="max-w-2xl">
+      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-trust">Arsitektur Hybrid</p>
+      <h2 class="mt-3 text-3xl md:text-4xl font-extrabold tracking-tight text-ink">AI mempercepat input. AI tidak pernah menghitung uang.</h2>
+      <p class="mt-4 text-[15px] leading-relaxed text-slate-600">
+        Pemisahan tegas antara lapisan akselerasi (AI) dan inti keuangan (deterministik) adalah alasan sistem ini layak diaudit
+        dan layak dipercaya regulator.
+      </p>
+    </div>
+
+    <div class="mt-10 grid lg:grid-cols-3 gap-4 items-stretch">
+      <!-- AI layer -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-trust/10 text-trust grid place-items-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></svg>
+          </span>
+          <h3 class="text-[14px] font-bold text-ink">Lapisan AI</h3>
+        </div>
+        <p class="mt-1 text-[11px] font-mono text-slate-400">Vercel AI SDK + Zod + Masking UU PDP</p>
+        <ul class="mt-4 space-y-2.5 text-[12.5px] text-slate-600">
+          <li class="flex gap-2"><span class="text-trust shrink-0 font-bold">·</span><span><b class="text-ink">Chat-to-Link</b> — chat WA tidak terstruktur diubah menjadi JSON tervalidasi skema Zod.</span></li>
+          <li class="flex gap-2"><span class="text-trust shrink-0 font-bold">·</span><span><b class="text-ink">Struk-to-Ledger</b> — foto nota UMKM diekstrak menjadi draf entri pengeluaran.</span></li>
+          <li class="flex gap-2"><span class="text-trust shrink-0 font-bold">·</span><span><b class="text-ink">Pengingat Sopan</b> — kueri SQL deterministik menarik daftar belum bayar; AI hanya merangkai bahasa.</span></li>
+          <li class="flex gap-2"><span class="text-trust shrink-0 font-bold">·</span><span><b class="text-ink">Masking</b> — nomor HP otomatis disamarkan sebelum tampil di halaman publik.</span></li>
+        </ul>
+      </div>
+
+      <!-- Gate -->
+      <div class="rounded-2xl border-2 border-ink bg-white p-5 relative">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-ink text-white grid place-items-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.7 8.9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1 1 0 0 1 1.3 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+          </span>
+          <h3 class="text-[14px] font-bold text-ink">Gerbang Manusia</h3>
+        </div>
+        <p class="mt-1 text-[11px] font-mono text-slate-400">Human-in-the-Loop · 1 klik</p>
+        <ul class="mt-4 space-y-2.5 text-[12.5px] text-slate-600">
+          <li class="flex gap-2"><span class="text-ink shrink-0 font-bold">·</span><span>Koordinator wajib menekan <b class="text-ink">konfirmasi 1 klik</b> sebelum halaman terbit.</span></li>
+          <li class="flex gap-2"><span class="text-ink shrink-0 font-bold">·</span><span>Baris nota dengan selisih aritmetika ditandai kuning untuk koreksi manual.</span></li>
+          <li class="flex gap-2"><span class="text-ink shrink-0 font-bold">·</span><span>AI <b class="text-ink">tidak pernah menulis</b> langsung ke buku kas.</span></li>
+          <li class="flex gap-2"><span class="text-ink shrink-0 font-bold">·</span><span>Semua angka yang tampil berasal dari database, bukan hasil generasi model.</span></li>
+        </ul>
+      </div>
+
+      <!-- Core -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-paid/10 text-paid grid place-items-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
+          </span>
+          <h3 class="text-[14px] font-bold text-ink">Inti Finansial Deterministik</h3>
+        </div>
+        <p class="mt-1 text-[11px] font-mono text-emerald-600">100% NO AI · PJP &amp; PostgreSQL</p>
+        <ul class="mt-4 space-y-2.5 text-[12.5px] text-slate-600">
+          <li class="flex gap-2"><span class="text-paid shrink-0 font-bold">·</span><span>QRIS via PJP berizin Bank Indonesia + <b class="text-ink">split settlement</b>.</span></li>
+          <li class="flex gap-2"><span class="text-paid shrink-0 font-bold">·</span><span>Verifikasi webhook <b class="text-ink">HMAC-SHA256</b>, order ID idempoten.</span></li>
+          <li class="flex gap-2"><span class="text-paid shrink-0 font-bold">·</span><span>Integer <b class="text-ink">BIGINT Rupiah</b> — tanpa floating-point.</span></li>
+          <li class="flex gap-2"><span class="text-paid shrink-0 font-bold">·</span><span>Transaksi ACID + <b class="text-ink">append-only ledger</b>, jejak audit permanen.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-5 rounded-xl border border-slate-200 bg-white px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+      <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0">Alur</span>
+      <p class="font-mono text-[12px] leading-relaxed text-slate-600">
+        <span class="text-trust font-semibold">AI Layer</span> →
+        <span class="text-ink font-semibold">Validasi Manusia 1 Klik</span> →
+        <span class="text-paid font-semibold">QRIS PJP Split Settlement</span> →
+        <span class="text-paid font-semibold">Webhook HMAC-SHA256</span> →
+        <span class="text-ink font-semibold">PostgreSQL Append-Only Ledger</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HARGA & KALKULATOR ================= -->
+<section id="harga" class="bg-white py-16 md:py-24">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="max-w-2xl">
+      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-trust">Transparansi Biaya</p>
+      <h2 class="mt-3 text-3xl md:text-4xl font-extrabold tracking-tight text-ink">Hitung sendiri biaya layanannya. Tidak ada angka tersembunyi.</h2>
+      <p class="mt-4 text-[15px] leading-relaxed text-slate-600">
+        Biaya layanan 3% per transaksi QRIS, dengan batas minimum Rp 1.000 dan maksimum Rp 5.000.
+        Geser slider untuk melihat dampak nyatanya pada kas grup Anda.
+      </p>
+    </div>
+
+    <!-- Calculator -->
+    <div class="mt-9 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-soft">
+      <div class="grid md:grid-cols-2 gap-8">
+        <div class="space-y-7">
+          <div>
+            <div class="flex justify-between items-baseline mb-2.5">
+              <label for="calc-amount" class="text-[13px] font-semibold text-ink">Nominal Patungan per Anggota</label>
+              <span id="calc-amount-out" class="font-mono font-bold text-[13px] text-trust">Rp 80.000</span>
+            </div>
+            <input id="calc-amount" type="range" min="20000" max="500000" step="5000" value="80000" class="w-full">
+            <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1.5"><span>Rp 20rb</span><span>Rp 500rb</span></div>
+          </div>
+          <div>
+            <div class="flex justify-between items-baseline mb-2.5">
+              <label for="calc-count" class="text-[13px] font-semibold text-ink">Jumlah Peserta</label>
+              <span id="calc-count-out" class="font-mono font-bold text-[13px] text-trust">25 orang</span>
+            </div>
+            <input id="calc-count" type="range" min="10" max="100" step="1" value="25" class="w-full">
+            <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1.5"><span>10</span><span>100</span></div>
+          </div>
+          <div>
+            <label class="block text-[13px] font-semibold text-ink mb-2.5">Skema Pemotongan</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button data-calcmode="deduct" class="calcmode-btn calcmode-active rounded-lg border border-slate-300 bg-white px-3 py-3 text-[11.5px] font-semibold text-slate-600 transition leading-tight">Potong dari Dana Terkumpul</button>
+              <button data-calcmode="add" class="calcmode-btn rounded-lg border border-slate-300 bg-white px-3 py-3 text-[11.5px] font-semibold text-slate-600 transition leading-tight">Tambahkan ke Pembayar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-ink text-white p-5 sm:p-6">
+          <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Hasil Perhitungan</p>
+          <div class="mt-4 space-y-3.5">
+            <div class="flex items-baseline justify-between gap-3">
+              <span class="text-[12.5px] text-slate-300">Biaya layanan per transaksi</span>
+              <span id="calc-fee" class="font-mono font-bold text-[15px]">Rp 2.400</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-3">
+              <span class="text-[12.5px] text-slate-300">Effective take-rate</span>
+              <span id="calc-rate" class="font-mono font-bold text-[15px] text-trust400">3,00%</span>
+            </div>
+            <div class="h-px bg-white/10"></div>
+            <div class="flex items-baseline justify-between gap-3">
+              <span class="text-[12.5px] text-slate-300">Nominal dibayar anggota</span>
+              <span id="calc-pay" class="font-mono font-bold text-[15px]">Rp 80.000</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-3">
+              <span class="text-[12.5px] text-slate-300">Total biaya layanan grup</span>
+              <span id="calc-totalfee" class="font-mono font-bold text-[15px] text-amber-300">Rp 60.000</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-3 pt-2 border-t border-white/10">
+              <span class="text-[13px] font-semibold">Dana bersih diterima grup</span>
+              <span id="calc-net" class="font-mono font-extrabold text-[19px] text-white">Rp 1.940.000</span>
+            </div>
+          </div>
+          <div id="calc-notes" class="mt-5 space-y-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pricing cards -->
+    <div class="mt-8 grid md:grid-cols-3 gap-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Mode Dasar</p>
+        <p class="mt-2.5 text-3xl font-extrabold text-ink tracking-tight">Gratis<span class="text-[14px] font-semibold text-slate-400"> setup</span></p>
+        <p class="mt-3 text-[12.5px] leading-relaxed text-slate-600">Terbitkan halaman patungan dan buku kas dasar tanpa biaya langganan awal.</p>
+        <ul class="mt-5 space-y-2 text-[12.5px] text-slate-600 flex-1">
+          <li class="flex gap-2"><svg class="w-3.5 h-3.5 text-paid mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Biaya layanan 3% per transaksi QRIS</li>
+          <li class="flex gap-2"><svg class="w-3.5 h-3.5 text-paid mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Minimum Rp 1.000 · maksimum Rp 5.000</li>
+          <li class="flex gap-2"><svg class="w-3.5 h-3.5 text-paid mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Buku kas publik append-only</li>
+          <li class="flex gap-2"><svg class="w-3.5 h-3.5 text-paid mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Pembayar 0 install &amp; 0 login</li>
+        </ul>
+        <a href="#demo" class="mt-6 rounded-xl border border-slate-300 px-4 py-3 text-center text-[13px] font-semibold text-ink hover:border-ink hover:bg-slate-50 transition">Coba Demo</a>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Event Pass</p>
+        <p class="mt-2.5 text-3xl font-extrabold text-ink tracking-tight">Rp 15.000<span class="text-[14px] font-semibold text-slate-400"> / acara</span></p>
+        <p class="mt-3 text-[12.5px] leading-relaxed text-slate-600">Bayar sekali pakai untuk acara episodik seperti porseni, bukber, atau kado bersama.</p>
+        <ul class="mt-5 space-y-2 text-[12.5px] text-slate-600 flex-1">
+          <li class="flex gap-2"><svg class="w-3.5 h-3.5 text-paid mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Ekspor laporan audit PDF / Excel</li>
+          <li class="flex gap-2"><svg class="w-3.5 h-3.5 text-paid mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Kustom tautan halaman patungan</li>
+          <li class="flex gap-2"><svg class="w-3.5 h-3.5 text-paid mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Kuota AI baca nota penuh</li>
+        </ul>
+        <a href="#pilot" class="mt-6 rounded-xl border border-slate-300 px-4 py-3 text-center text-[13px] font-semibold text-ink hover:border-ink hover:bg-slate-50 transition">Daftar Pilot</a>
+      </div>
+
+      <div class="rounded-2xl border-2 border-trust bg-white p-6 flex flex-col relative">
+        <span class="absolute -top-3 left-6 rounded-full bg-trust text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1">Cocok untuk Mabar &amp; Kas Kelas</span>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Komunitas Rutin</p>
+        <p class="mt-2.5 text-3xl font-extrabold text-ink tracking-tight">Rp 29.000<span class="text-[14px] font-semibold text-slate-400"> / bulan</span></p>
+        <p class="mt-3 text-[12.5px] leading-relaxed text-slate-600">Untuk grup mingguan atau bulanan: mabar badminton, futsal, padel, lari, dan kas kelas.</p>
+        <ul class="mt-5 space-y-2 text-[12.5px] text-slate-600 flex-1">
+          <li class="flex gap-2"><svg class="w-3.5 h-3.5 text-paid mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Semua fitur Event Pass, tanpa batas acara</li>
+          <li class="flex gap-2"><svg class="w-3.5 h-3.5 text-paid mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Riwayat siklus kas otomatis</li>
+          <li class="flex gap-2"><svg class="w-3.5 h-3.5 text-paid mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Opsi tahunan Rp 249.000 (hemat 2 bulan)</li>
+        </ul>
+        <a href="#pilot" class="mt-6 rounded-xl bg-trust px-4 py-3 text-center text-[13px] font-semibold text-white hover:bg-teal-800 transition">Mulai Pilot Gratis</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PILOT FORM ================= -->
+<section id="pilot" class="bg-slate-50 border-y border-slate-200 py-16 md:py-24">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="grid lg:grid-cols-2 gap-10 items-start">
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-trust">Pilot 30 Hari</p>
+        <h2 class="mt-3 text-3xl md:text-4xl font-extrabold tracking-tight text-ink">Kami sedang mencari 30 grup pertama.</h2>
+        <p class="mt-4 text-[15px] leading-relaxed text-slate-600">
+          Uji lapangan 30 hari: 10 grup nyata, sekitar 350 anggota. Kami akan mengukur tiga hal secara jujur —
+          durasi setup manual, rasio konversi pembayar menjadi pembuat tautan, dan kesediaan bayar pada skema 3%.
+        </p>
+        <div class="mt-7 space-y-3">
+          <div class="flex gap-3 items-start">
+            <span class="w-6 h-6 rounded-lg bg-white border border-slate-200 grid place-items-center text-[11px] font-mono font-bold text-trust shrink-0">1</span>
+            <p class="text-[13px] text-slate-600 leading-relaxed">Anda mengisi form, kami menghubungi lewat WhatsApp untuk sesi singkat 10 menit.</p>
+          </div>
+          <div class="flex gap-3 items-start">
+            <span class="w-6 h-6 rounded-lg bg-white border border-slate-200 grid place-items-center text-[11px] font-mono font-bold text-trust shrink-0">2</span>
+            <p class="text-[13px] text-slate-600 leading-relaxed">Grup Anda mendapat halaman patungan aktif + pendampingan setup pertama.</p>
+          </div>
+          <div class="flex gap-3 items-start">
+            <span class="w-6 h-6 rounded-lg bg-white border border-slate-200 grid place-items-center text-[11px] font-mono font-bold text-trust shrink-0">3</span>
+            <p class="text-[13px] text-slate-600 leading-relaxed">Setelah 30 hari, kami bagikan hasil data — termasuk bagian yang tidak berjalan sesuai harapan.</p>
+          </div>
+        </div>
+        <div class="mt-7 rounded-xl border border-slate-200 bg-white p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Status saat ini</p>
+          <p class="mt-1.5 text-[12.5px] leading-relaxed text-slate-600">
+            Pemetaan masalah bersumber dari pengalaman langsung pendiri dan observasi lapangan pada grup patungan lokal di Sulawesi Selatan.
+            Angka-angka kuantitatif akan dikonversi menjadi bukti traksi setelah pilot 30 hari selesai.
+          </p>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-soft">
+        <h3 class="text-[15px] font-bold text-ink">Daftar Pilot Grup Gratis</h3>
+        <p class="mt-1 text-[12.5px] text-slate-500">Form ini akan menyusun pesan terstruktur dan membuka WhatsApp Anda.</p>
+
+        <form id="pilot-form" class="mt-5 space-y-4" novalidate>
+          <div>
+            <label for="pf-nama" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nama Koordinator</label>
+            <input id="pf-nama" type="text" placeholder="mis. Andi Saputra" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-[13.5px] focus:outline-none focus:ring-2 focus:ring-trust/25 focus:border-trust transition">
+          </div>
+          <div>
+            <label for="pf-jenis" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Jenis Grup</label>
+            <select id="pf-jenis" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-[13.5px] focus:outline-none focus:ring-2 focus:ring-trust/25 focus:border-trust transition">
+              <option value="Acara Kampus / Porseni">Acara Kampus / Porseni</option>
+              <option value="Mabar Olahraga">Mabar Olahraga (badminton, futsal, padel, lari)</option>
+              <option value="Bukber / Kantor">Bukber / Kantor</option>
+              <option value="Kas Rutin">Kas Rutin (kelas, lingkungan, komunitas)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="pf-anggota" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Jumlah Anggota</label>
+              <input id="pf-anggota" type="number" min="3" max="500" value="25" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-[13.5px] font-mono focus:outline-none focus:ring-2 focus:ring-trust/25 focus:border-trust transition">
+            </div>
+            <div>
+              <label for="pf-kota" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Kota</label>
+              <input id="pf-kota" type="text" placeholder="mis. Makassar" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-[13.5px] focus:outline-none focus:ring-2 focus:ring-trust/25 focus:border-trust transition">
+            </div>
+          </div>
+          <p id="pf-error" class="hidden text-[12px] font-semibold text-red-600"></p>
+          <button type="submit" class="w-full rounded-xl bg-ink text-white font-semibold text-[14px] px-4 py-4 hover:bg-ink600 transition inline-flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Kirim via WhatsApp
+          </button>
+          <p class="text-[11px] text-slate-400 text-center">Tidak ada biaya. Tidak ada komitmen. Kami hanya mencari bukti traksi yang jujur.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="bg-ink text-slate-300">
+  <div class="max-w-6xl mx-auto px-4 py-14">
+    <div class="grid md:grid-cols-4 gap-9">
+      <div class="md:col-span-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-white/10 text-white grid place-items-center font-extrabold text-sm">KT</span>
+          <span class="font-extrabold text-white text-[17px] tracking-tight">KasTerbuka</span>
+        </div>
+        <p class="mt-4 text-[12.5px] leading-relaxed text-slate-400 max-w-sm">
+          Lapisan Buku Kas Kolektif &amp; Pembayaran QRIS untuk Grup WhatsApp Indonesia.
+          Kumpulkan dana patungan &amp; kas komunitas tanpa anggota perlu instal aplikasi atau membuat akun.
+        </p>
+        <p class="mt-4 text-[11px] font-mono text-slate-500">
+          Tahap Pre-Seed · Parepare &amp; Makassar, Sulawesi Selatan
+        </p>
+      </div>
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Navigasi</p>
+        <ul class="mt-3 space-y-2 text-[12.5px]">
+          <li><a href="#demo" class="hover:text-white transition">Demo Interaktif</a></li>
+          <li><a href="#beda" class="hover:text-white transition">Peta Kompetisi</a></li>
+          <li><a href="#arsitektur" class="hover:text-white transition">Arsitektur Hybrid</a></li>
+          <li><a href="#harga" class="hover:text-white transition">Kalkulator Biaya</a></li>
+          <li><a href="#pilot" class="hover:text-white transition">Pilot 30 Hari</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Kepatuhan</p>
+        <ul class="mt-3 space-y-2 text-[12.5px] text-slate-400">
+          <li>Pembayaran diproses lewat PJP berizin Bank Indonesia</li>
+          <li>Nomor HP di-masking sesuai UU PDP</li>
+          <li>Buku kas append-only, koreksi berjejak audit</li>
+          <li>e-KYC wajib sebelum pencairan dana perdana</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-11 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <p class="text-[11.5px] text-slate-500">© 2026 KasTerbuka. Dokumen dan demo ini adalah bagian dari proposal Pre-Seed Revisi V2.0.</p>
+      <p class="text-[11.5px] text-slate-500">Seluruh angka pada sandbox dihitung deterministik di browser Anda.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= MODAL ================= -->
+<div id="modal" class="fixed inset-0 z-[100] hidden">
+  <div class="absolute inset-0 bg-ink/55 backdrop-blur-sm" data-close></div>
+  <div class="relative h-full w-full flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modal-box" class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto scroll-thin"></div>
+  </div>
+</div>
+
+<!-- ================= TOAST ================= -->
+<div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[200] bg-ink text-white text-[13px] font-medium px-4 py-3 rounded-xl shadow-2xl transition-all duration-300 opacity-0 translate-y-4 pointer-events-none max-w-[90vw] text-center"></div>
+
+<script>
+/* =========================================================
+   UTILITIES
+   ========================================================= */
+const rupiah = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clampFee = a => Math.min(5000, Math.max(1000, Math.round(a * 0.03)));
+const slugify = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,28) || 'patungan';
+const fmtTime = d => {
+  const x = new Date(d);
+  return String(x.getHours()).padStart(2,'0') + ':' + String(x.getMinutes()).padStart(2,'0');
+};
+
+const ICONS = {
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.7 8.9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1 1 0 0 1 1.3 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  qr: '<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>'
+};
+function icon(name, cls) {
+  return '<svg class="' + (cls || 'w-4 h-4') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || '') + '</svg>';
+}
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let state = {
+  preset: 'porseni',
+  title: 'Baju Porseni IPA 2',
+  amount: 120000,
+  slug: 'porseni-ipa2',
+  feeMode: 'deduct',
+  members: [],
+  published: false,
+  privacy: 'full',
+  ledger: [],
+  seq: 0,
+  tab: 1
+};
+let calcMode = 'deduct';
+
+const PRESETS = {
+  porseni: {
+    title: 'Baju Porseni IPA 2',
+    amount: 120000,
+    slug: 'porseni-ipa2',
+    text: [
+      'Assalamualaikum geng, ini list baju porseni IPA 2 ya 🙏',
+      'Harga Rp 120.000/orang, DP ke konveksi Jumat ini!',
+      '',
+      '1. Andi Saputra - L - 081234567890 - udah transfer 120rb ✅',
+      '2. Budi - M',
+      '3. Citra Kirana - S - udah bayar',
+      '4. Dewi Lestari - XL',
+      '5. Eko Prasetyo - M - 120.000 ✓',
+      '6. Fitri Handayani - S',
+      '',
+      'Yang belum transfer buruan ya guys, aku udah talangin sebagian 😭'
+    ].join('\n')
+  },
+  badminton: {
+    title: 'Mabar Badminton Kamis',
+    amount: 35000,
+    slug: 'mabar-badminton-kamis',
+    text: [
+      'Mabar badminton Kamis malam 🏸',
+      'Sewa lapangan Rp 35.000/orang ya geng',
+      '',
+      '1. Rizky - 081298765432',
+      '2. Fajar - udah transfer',
+      '3. Ilham - 35rb ✓',
+      '4. Gilang',
+      '5. Hidayat - udah bayar',
+      '6. Joko - belum',
+      '',
+      'Bayar sebelum Rabu malam ya, biar bisa booking GOR 🙏'
+    ].join('\n')
+  },
+  bukber: {
+    title: 'Bukber Geng Kantor',
+    amount: 80000,
+    slug: 'bukber-geng-kantor',
+    text: [
+      'Bukber geng kantor Jumat ini 🍽️',
+      'Paket katering Rp 80.000/orang',
+      '',
+      '1. Mbak Rina - 081311223344',
+      '2. Pak Anton - udah bayar',
+      '3. Sari - 80rb ✓',
+      '4. Dimas',
+      '5. Nadia - udah transfer',
+      '6. Yoga',
+      '',
+      'Tolong konfirmasi sebelum Kamis ya, biar kateringnya pas 🙏'
+    ].join('\n')
+  }
+};
+
+/* =========================================================
+   PARSER (Chat WA -> struktur)
+   ========================================================= */
+const PHONE_SRC = '(?:\\+?62|0)8[1-9][0-9]{6,11}';
+const PHONE_G = new RegExp(PHONE_SRC, 'g');
+const PHONE_T = new RegExp(PHONE_SRC);
+const SIZE_RE = /\b(XXXL|XXL|XL|XS|S|M|L)\b/;
+const SKIP_RE = /^(assalamualaikum|assalamu|harga|paling|lambat|yang|tolong|note|catatan|total|udah|sudah|ayo|guys|geng|teman|rekan|info|penting|rekening|transfer|dp|deadline|mohon|bagi|silakan|buruan|bayar|paket|sewa|mabar|bukber|jangan|lupa|reminder|konfirmasi)/i;
+const STATUS_RE = /(udah|sudah|lunas|transfer|bayar|belum|✓|✅|🙏|😭|🍽️|🏸)/i;
+
+function maskPhone(s) {
+  return s.replace(PHONE_G, m => {
+    const d = m.replace(/\D/g, '');
+    return d.slice(0, 4) + '••••' + d.slice(-3);
+  });
+}
+
+function parseChat(text) {
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const out = [];
+  for (const raw of lines) {
+    const numbered = /^(\d+[\.\)\:]|[-•*])\s+/.test(raw);
+    const line = raw.replace(/^(\d+[\.\)\:]|[-•*])\s+/, '').trim();
+    if (!line) continue;
+    if (SKIP_RE.test(line)) continue;
+    const hasSize = SIZE_RE.test(line);
+    const hasPhone = PHONE_T.test(line);
+    if (!numbered && !hasSize && !hasPhone) continue;
+
+    const parts = line.split(/\s+[-–—|]\s+/).map(p => p.trim()).filter(Boolean);
+    let name = (parts[0] || line).replace(/[()]/g, '').replace(STATUS_RE, '').replace(/\s{2,}/g, ' ').trim();
+    if (!name || name.length < 2) continue;
+
+    const notes = [];
+    for (let i = 1; i < parts.length; i++) {
+      const p = parts[i];
+      const sm = p.match(SIZE_RE);
+      if (sm && p.replace(SIZE_RE, '').replace(/[^a-zA-Z]/g, '').length <= 2) { notes.push(sm[1].toUpperCase()); continue; }
+      if (PHONE_T.test(p)) { notes.push(maskPhone(p)); continue; }
+      if (STATUS_RE.test(p)) continue;
+      if (/\d/.test(p)) continue;
+      if (p.length > 24) continue;
+      notes.push(p);
+    }
+    out.push({ name: name, note: notes.join(' · ') });
+  }
+  return out;
+}
+
+/* =========================================================
+   DISPLAY HELPERS
+   ========================================================= */
+function initialsOf(name) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+}
+function displayName(m) {
+  if (!m) return '—';
+  if (state.privacy === 'initial') {
+    return m.name.split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase() + '.').join(' ');
+  }
+  if (state.privacy === 'number') {
+    return '#' + String(state.members.indexOf(m) + 1).padStart(2, '0');
+  }
+  return m.name;
+}
+function avatarText(m) {
+  if (state.privacy === 'number') return String(state.members.indexOf(m) + 1).padStart(2, '0');
+  return initialsOf(displayName(m));
+}
+function feeFor(a) { return clampFee(a); }
+
+/* =========================================================
+   PRESET & TAB
+   ========================================================= */
+function loadPreset(key) {
+  const p = PRESETS[key];
+  if (!p) return;
+  state.preset = key;
+  state.title = p.title;
+  state.amount = p.amount;
+  state.slug = p.slug;
+  state.members = [];
+  state.published = false;
+  state.ledger = [];
+  state.seq = 0;
+
+  const ta = document.getElementById('chat-input');
+  if (ta) ta.value = p.text;
+
+  document.querySelectorAll('[data-preset]').forEach(b => {
+    b.classList.toggle('preset-active', b.dataset.preset === key);
+  });
+
+  document.getElementById('pv-body').classList.add('hidden');
+  document.getElementById('pv-empty').classList.remove('hidden');
+  document.getElementById('pv-result').classList.add('hidden');
+
+  renderAll();
+}
+
+function setTab(n) {
+  state.tab = n;
+  [1, 2, 3].forEach(i => {
+    const panel = document.getElementById('panel-' + i);
+    if (panel) panel.classList.toggle('hidden', i !== n);
+    const btn = document.querySelector('[data-tab="' + i + '"]');
+    if (btn) btn.classList.toggle('active', i === n);
+  });
+}
+
+/* =========================================================
+   RENDER: TAB 2 (Halaman Bayar)
+   ========================================================= */
+function renderTab2() {
+  const empty = document.getElementById('t2-empty');
+  const live = document.getElementById('t2-live');
+  if (!state.published || !state.members.length) {
+    empty.classList.remove('hidden');
+    live.classList.add('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  live.classList.remove('hidden');
+
+  document.getElementById('t2-title').textContent = state.title;
+  document.getElementById('t2-slug').textContent = state.slug;
+  document.getElementById('t2-amount').textContent = rupiah(state.amount);
+
+  const fee = feeFor(state.amount);
+  const pay = state.feeMode === 'add' ? state.amount + fee : state.amount;
+  document.getElementById('t2-feeline').textContent = state.feeMode === 'add'
+    ? 'Anggota membayar ' + rupiah(pay) + ' (termasuk biaya layanan ' + rupiah(fee) + ')'
+    : 'Anggota membayar pas ' + rupiah(pay) + ' · biaya layanan ' + rupiah(fee) + ' dipotong dari kas';
+
+  renderMemberList();
+}
+
+function renderMemberList() {
+  const el = document.getElementById('t2-list');
+  const q = (document.getElementById('t2-search').value || '').toLowerCase().trim();
+
+  const rows = state.members
+    .map((m, i) => ({ m: m, i: i }))
+    .filter(r => !q || r.m.name.toLowerCase().includes(q) || displayName(r.m).toLowerCase().includes(q));
+
+  if (!rows.length) {
+    el.innerHTML = '<p class="text-center text-[12.5px] text-slate-400 py-6">Tidak ada nama yang cocok dengan pencarian.</p>';
+    return;
+  }
+
+  el.innerHTML = rows.map(r => {
+    const m = r.m;
+    const paid = m.paid;
+    return '<button data-pay="' + m.id + '" ' + (paid ? 'disabled' : '') + ' class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl border text-left transition ' +
+      (paid
+        ? 'bg-emerald-50 border-emerald-200 cursor-default'
+        : 'bg-white border-slate-200 hover:border-trust hover:bg-teal-50/40 active:scale-[0.99]') + '">' +
+      '<span class="w-9 h-9 rounded-full grid place-items-center text-[11px] font-bold shrink-0 ' +
+        (paid ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500') + '">' +
+        esc(avatarText(m)) +
+      '</span>' +
+      '<span class="flex-1 min-w-0">' +
+        '<span class="block text-[13.5px] font-semibold text-ink truncate">' + esc(displayName(m)) + '</span>' +
+        '<span class="block text-[11px] font-mono text-slate-400 truncate">' + esc(m.note || '—') + '</span>' +
+      '</span>' +
+      '<span class="shrink-0 text-[10.5px] font-bold uppercase tracking-wider px-2 py-1 rounded-md ' +
+        (paid ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500') + '">' +
+        (paid ? 'LUNAS' : 'BELUM BAYAR') +
+      '</span>' +
+    '</button>';
+  }).join('');
+}
+
+/* =========================================================
+   RENDER: TAB 3 (Buku Kas)
+   ========================================================= */
+function renderTab3() {
+  const empty = document.getElementById('t3-empty');
+  const live = document.getElementById('t3-live');
+
+  if (!state.published) {
+    empty.classList.remove('hidden');
+    live.classList.add('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  live.classList.remove('hidden');
+
+  const payments = state.ledger.filter(e => e.kind === 'payment');
+  const totalIn = payments.reduce((s, e) => s + e.amount, 0);
+  const credits = state.ledger.filter(e => e.direction === 'credit').reduce((s, e) => s + e.amount, 0);
+  const debits = state.ledger.filter(e => e.direction === 'debit').reduce((s, e) => s + e.amount, 0);
+  const saldo = credits - debits;
+  const paidCount = state.members.filter(m => m.paid).length;
+  const total = state.members.length || 1;
+  const pct = Math.round((paidCount / total) * 100);
+
+  document.getElementById('kpi-total').textContent = rupiah(totalIn);
+  document.getElementById('kpi-total-sub').textContent = paidCount + ' dari ' + state.members.length + ' anggota sudah lunas';
+
+  const saldoEl = document.getElementById('kpi-saldo');
+  saldoEl.textContent = rupiah(saldo);
+  saldoEl.classList.toggle('text-amber-600', saldo < 0);
+  saldoEl.classList.toggle('text-ink', saldo >= 0);
+  document.getElementById('kpi-saldo-sub').textContent = 'Pengeluaran tercatat ' + rupiah(debits);
+
+  document.getElementById('kpi-progress').textContent = paidCount + '/' + state.members.length;
+  document.getElementById('kpi-bar').style.width = pct + '%';
+
+  document.getElementById('deficit-banner').classList.toggle('hidden', saldo >= 0);
+
+  renderLedger();
+}
+
+function ledgerLabel(e) {
+  if (e.kind === 'payment') {
+    const m = state.members.find(x => x.id === e.memberId);
+    const nm = m ? displayName(m) : 'Anggota';
+    return (e.payType === 'qris' ? 'Pembayaran QRIS' : 'Catat Tunai Hibrida') + ' — ' + nm;
+  }
+  return e.label;
+}
+
+function renderLedger() {
+  const el = document.getElementById('ledger-list');
+  if (!state.ledger.length) {
+    el.innerHTML = '<div class="px-5 py-10 text-center">' +
+      '<p class="text-[13px] font-semibold text-slate-500">Belum ada transaksi.</p>' +
+      '<p class="mt-1 text-[12px] text-slate-400">Lunasi anggota di Tab 2, catat tunai, atau simulasikan upload foto nota.</p>' +
+      '</div>';
+    return;
+  }
+
+  let bal = 0;
+  const rows = state.ledger.map(e => {
+    bal += (e.direction === 'credit' ? e.amount : -e.amount);
+    return Object.assign({}, e, { balance: bal });
+  }).reverse();
+
+  el.innerHTML = '<div class="divide-y divide-slate-100">' + rows.map(e => {
+    const isDebit = e.direction === 'debit';
+    const amountCls = isDebit ? 'text-amber-600' : 'text-emerald-600';
+    const iconBg = isDebit ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600';
+    const sign = isDebit ? '−' : '+';
+
+    let actions = '';
+    if (e.kind === 'expense') {
+      actions = '<div class="mt-2 flex flex-wrap gap-1.5">' +
+        '<button data-receipt="' + e.id + '" class="rounded-md border border-slate-200 bg-white px-2 py-1 text-[10.5px] font-semibold text-slate-600 hover:border-ink hover:text-ink transition">Lihat Foto Nota</button>' +
+        '<button data-adjust="' + e.id + '" class="rounded-md border border-slate-200 bg-white px-2 py-1 text-[10.5px] font-semibold text-slate-600 hover:border-ink hover:text-ink transition">Entri Koreksi</button>' +
+        '</div>';
+    }
+
+    let meta = fmtTime(e.time) + ' · Saldo ' + rupiah(e.balance);
+    if (e.kind === 'payment') meta += ' · ' + e.orderId;
+    if (e.kind === 'payment' && e.fee > 0) meta += ' · biaya ' + rupiah(e.fee);
+
+    return '<div class="flex items-start gap-3 px-4 py-3.5">' +
+      '<span class="w-8 h-8 rounded-lg grid place-items-center shrink-0 ' + iconBg + '">' +
+        icon(isDebit ? 'download' : 'check', 'w-4 h-4') +
+      '</span>' +
+      '<div class="flex-1 min-w-0">' +
+        '<div class="flex items-baseline justify-between gap-3">' +
+          '<span class="text-[13px] font-semibold text-ink truncate">' + esc(ledgerLabel(e)) + '</span>' +
+          '<span class="text-[13.5px] font-mono font-bold shrink-0 ' + amountCls + '">' + sign + rupiah(e.amount) + '</span>' +
+        '</div>' +
+        '<div class="mt-0.5 text-[10.5px] font-mono text-slate-400 truncate">' + esc(meta) + '</div>' +
+        actions +
+      '</div>' +
+    '</div>';
+  }).join('') + '</div>';
+}
+
+function renderAll() {
+  renderTab2();
+  renderTab3();
+}
+
+/* =========================================================
+   TAB 1: AI COPILOT
+   ========================================================= */
+function renderPreviewMembers() {
+  const el = document.getElementById('pv-members');
+  if (!state.members.length) {
+    el.innerHTML = '<p class="text-[12px] text-slate-400 px-3 py-4 text-center">Belum ada anggota terdeteksi. Periksa format chat.</p>';
+    return;
+  }
+  el.innerHTML = state.members.map((m, i) =>
+    '<div class="flex items-center justify-between gap-3 px-3 py-2 border-b border-slate-100 last:border-0">' +
+      '<div class="flex items-center gap-2.5 min-w-0">' +
+        '<span class="w-5 h-5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-mono grid place-items-center shrink-0">' + String(i + 1).padStart(2, '0') + '</span>' +
+        '<span class="text-[12.5px] font-semibold text-ink truncate">' + esc(m.name) + '</span>' +
+        (m.note ? '<span class="text-[10.5px] font-mono text-slate-400 truncate">' + esc(m.note) + '</span>' : '') +
+      '</div>' +
+      '<span class="text-[11px] font-mono text-slate-500 shrink-0">' + rupiah(state.amount) + '</span>' +
+    '</div>'
+  ).join('');
+}
+
+function updateFeeDisplay() {
+  const fee = feeFor(state.amount);
+  const el = document.getElementById('pv-fee');
+  if (el) el.textContent = rupiah(fee);
+  renderPreviewMembers();
+}
+
+function processChat() {
+  const text = document.getElementById('chat-input').value;
+  if (!text.trim()) { toast('Tempel chat WhatsApp dulu ya'); return; }
+
+  const btn = document.getElementById('btn-process');
+  const label = document.getElementById('btn-process-label');
+  const stepsEl = document.getElementById('process-steps');
+
+  btn.disabled = true;
+  btn.classList.add('opacity-80');
+  label.textContent = 'Memproses...';
+
+  const steps = [
+    'Membaca baris chat & memisahkan daftar',
+    'Ekstraksi nama + varian → JSON',
+    'Validasi skema Zod',
+    'Masking nomor HP (UU PDP)'
+  ];
+  stepsEl.classList.remove('hidden');
+  stepsEl.innerHTML = steps.map((s, i) =>
+    '<div id="step-' + i + '" class="flex items-center gap-2 text-[11.5px] text-slate-400">' +
+      '<span class="w-3.5 h-3.5 rounded-full border-2 border-slate-300 shrink-0" id="stepdot-' + i + '"></span>' +
+      '<span>' + s + '</span>' +
+    '</div>'
+  ).join('');
+
+  let i = 0;
+  const timer = setInterval(() => {
+    if (i > 0) {
+      const prevDot = document.getElementById('stepdot-' + (i - 1));
+      const prevRow = document.getElementById('step-' + (i - 1));
+      if (prevDot) { prevDot.style.borderColor = '#059669'; prevDot.style.background = '#059669'; }
+      if (prevRow) { prevRow.classList.remove('text-slate-400'); prevRow.classList.add('text-slate-600'); }
+    }
+    if (i < steps.length) {
+      const dot = document.getElementById('stepdot-' + i);
+      const row = document.getElementById('step-' + i);
+      if (row) row.classList.remove('text-slate-400');
+      if (row) row.classList.add('text-ink', 'font-semibold');
+      if (dot) dot.style.borderColor = '#0F766E';
+      i++;
+    }
+  }, 240);
+
+  setTimeout(() => {
+    clearInterval(timer);
+    const lastDot = document.getElementById('stepdot-' + (steps.length - 1));
+    if (lastDot) { lastDot.style.borderColor = '#059669'; lastDot.style.background = '#059669'; }
+
+    const members = parseChat(text);
+    const amtMatch = text.match(/Rp\.?\s*([\d\.]+)/i);
+    if (amtMatch) {
+      const parsed = parseInt(amtMatch[1].replace(/\./g, ''), 10);
+      if (!isNaN(parsed) && parsed >= 1000) state.amount = parsed;
+    }
+
+    state.members = members.map((m, idx) => ({
+      id: 'm' + idx,
+      name: m.name,
+      note: m.note,
+      paid: false,
+      payType: null,
+      paidAt: null,
+      paidAmount: 0,
+      fee: 0
+    }));
+
+    btn.disabled = false;
+    btn.classList.remove('opacity-80');
+    label.textContent = 'Proses dengan AI Copilot (Zod + Guardrail)';
+
+    if (!state.members.length) {
+      toast('Tidak ada anggota terdeteksi — coba tempel format daftar bernomor');
+      stepsEl.classList.add('hidden');
+      return;
+    }
+
+    showPreview();
+    setTimeout(() => { stepsEl.classList.add('hidden'); }, 1200);
+  }, 1050);
+}
+
+function showPreview() {
+  document.getElementById('pv-empty').classList.add('hidden');
+  document.getElementById('pv-body').classList.remove('hidden');
+  document.getElementById('pv-title').value = state.title;
+  document.getElementById('pv-amount').value = state.amount;
+  document.getElementById('pv-count').textContent = state.members.length;
+  document.getElementById('pv-result').classList.add('hidden');
+  updateFeeDisplay();
+}
+
+function publishLink() {
+  if (!state.members.length) { toast('Belum ada anggota untuk diterbitkan'); return; }
+
+  const titleInput = document.getElementById('pv-title').value.trim();
+  const amountInput = parseInt(document.getElementById('pv-amount').value, 10);
+
+  if (titleInput) state.title = titleInput;
+  if (!isNaN(amountInput) && amountInput >= 1000) state.amount = amountInput;
+  state.slug = slugify(state.title);
+
+  state.published = true;
+  state.members.forEach(m => {
+    m.paid = false; m.payType = null; m.paidAt = null; m.paidAmount = 0; m.fee = 0;
+  });
+  state.ledger = [];
+  state.seq = 0;
+
+  document.getElementById('pv-slug').textContent = state.slug;
+  document.getElementById('pv-result').classList.remove('hidden');
+
+  renderAll();
+  toast('Link terbit — Tab 2 & Tab 3 sudah tersinkron.');
+}
+
+/* =========================================================
+   MODAL SYSTEM
+   ========================================================= */
+function openModal(html) {
+  document.getElementById('modal-box').innerHTML = html;
+  document.getElementById('modal').classList.remove('hidden');
+  document.body.classList.add('overflow-hidden');
+}
+function closeModal() {
+  document.getElementById('modal').classList.add('hidden');
+  document.body.classList.remove('overflow-hidden');
+}
+
+/* =========================================================
+   QR GENERATOR
+   ========================================================= */
+function hashCode(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = ((h * 31) + str.charCodeAt(i)) | 0;
+  return Math.abs(h) || 1;
+}
+function makeQR(seed) {
+  const N = 25;
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+
+  const inFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= N - 7) || (r >= N - 7 && c < 7);
+  const inAlign = (r, c) => r >= 16 && r <= 20 && c >= 16 && c <= 20;
+
+  let rects = '';
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      let on;
+      if (inFinder(r, c)) {
+        const rr = r < 7 ? r : r - (N - 7);
+        const cc = c < 7 ? c : c - (N - 7);
+        const ring = Math.max(Math.abs(rr - 3), Math.abs(cc - 3));
+        on = (ring === 3 || ring <= 1);
+      } else if (inAlign(r, c)) {
+        const ring = Math.max(Math.abs(r - 18), Math.abs(c - 18));
+        on = (ring === 2 || ring === 0);
+      } else {
+        on = rnd() > 0.5;
+      }
+      if (on) rects += '<rect x="' + c + '" y="' + r + '" width="1" height="1"/>';
+    }
+  }
+  return '<svg id="qris-svg" xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="-2 -2 29 29" shape-rendering="crispEdges">' +
+    '<rect x="-2" y="-2" width="29" height="29" fill="#ffffff"/>' +
+    '<g fill="#0B2545">' + rects + '</g>' +
+    '</svg>';
+}
+
+function downloadQRIS() {
+  const svg = document.getElementById('qris-svg');
+  if (!svg) return;
+  const data = new XMLSerializer().serializeToString(svg);
+  const blob = new Blob([data], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.onload = function () {
+    const canvas = document.createElement('canvas');
+    canvas.width = 640; canvas.height = 640;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, 640, 640);
+    ctx.drawImage(img, 20, 20, 600, 600);
+    URL.revokeObjectURL(url);
+    const a = document.createElement('a');
+    a.download = 'qris-kasterbuka.png';
+    a.href = canvas.toDataURL('image/png');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    toast('Gambar QRIS diunduh');
+  };
+  img.onerror = function () { toast('Gagal mengunduh QRIS — coba lagi'); };
+  img.src = url;
+}
+
+/* =========================================================
+   PAYMENT FLOW
+   ========================================================= */
+function confirmPay(memberId) {
+  const m = state.members.find(x => x.id === memberId);
+  if (!m || m.paid) return;
+
+  const fee = feeFor(state.amount);
+  const pay = state.feeMode === 'add' ? state.amount + fee : state.amount;
+
+  openModal(
+    '<div class="p-6">' +
+      '<div class="w-12 h-12 rounded-2xl bg-slate-100 grid place-items-center mx-auto">' +
+        icon('users', 'w-5 h-5 text-ink') +
+      '</div>' +
+      '<h3 class="mt-4 text-center text-[17px] font-bold text-ink">Bayar atas nama ' + esc(m.name) + '?</h3>' +
+      '<p class="mt-1.5 text-center text-[12.5px] text-slate-500">Konfirmasi ini mencegah salah ketuk saat memilih nama di grup.</p>' +
+      '<div class="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">' +
+        '<div class="flex justify-between text-[12.5px]"><span class="text-slate-500">Nominal patungan</span><span class="font-mono font-semibold text-ink">' + rupiah(state.amount) + '</span></div>' +
+        '<div class="flex justify-between text-[12.5px]"><span class="text-slate-500">Biaya layanan</span><span class="font-mono font-semibold text-ink">' + rupiah(fee) + '</span></div>' +
+        '<div class="h-px bg-slate-200"></div>' +
+        '<div class="flex justify-between text-[13.5px]"><span class="font-semibold text-ink">Total dibayar</span><span class="font-mono font-extrabold text-ink">' + rupiah(pay) + '</span></div>' +
+      '</div>' +
+      '<div class="mt-5 flex gap-2">' +
+        '<button data-close class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-[13px] font-semibold text-slate-600 hover:bg-slate-50 transition">Batal</button>' +
+        '<button data-qr="' + m.id + '" class="flex-1 rounded-xl bg-ink text-white px-4 py-3 text-[13px] font-semibold hover:bg-ink600 transition">Ya, Lanjut Bayar</button>' +
+      '</div>' +
+    '</div>'
+  );
+}
+
+function showQRIS(memberId) {
+  const m = state.members.find(x => x.id === memberId);
+  if (!m) return;
+
+  const fee = feeFor(state.amount);
+  const pay = state.feeMode === 'add' ? state.amount + fee : state.amount;
+  const orderId = 'KT-' + String(state.seq + 1).padStart(4, '0') + '-' + memberId.toUpperCase();
+  const qr = makeQR(hashCode(orderId + state.amount));
+
+  openModal(
+    '<div class="p-6">' +
+      '<div class="flex items-center justify-between">' +
+        '<div>' +
+          '<p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">QRIS Dinamis</p>' +
+          '<p class="text-[12px] text-slate-500">Lintas bank &amp; e-wallet</p>' +
+        '</div>' +
+        '<button data-close class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 grid place-items-center transition" aria-label="Tutup">' +
+          icon('x', 'w-4 h-4 text-slate-600') +
+        '</button>' +
+      '</div>' +
+
+      '<div class="mt-4 text-center">' +
+        '<p class="text-[12px] text-slate-500">' + esc(m.name) + '</p>' +
+        '<p class="mt-1 text-[28px] font-extrabold text-ink font-mono leading-none">' + rupiah(pay) + '</p>' +
+      '</div>' +
+
+      '<div class="mt-5 mx-auto w-[200px] sm:w-[220px] rounded-xl border border-slate-200 p-2 bg-white">' +
+        qr +
+      '</div>' +
+
+      '<p class="mt-2.5 text-center text-[10.5px] font-mono text-slate-400">' + orderId + '</p>' +
+
+      '<div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1.5">' +
+        '<div class="flex justify-between text-[12px]"><span class="text-slate-500">Nominal patungan</span><span class="font-mono font-semibold text-ink">' + rupiah(state.amount) + '</span></div>' +
+        '<div class="flex justify-between text-[12px]"><span class="text-slate-500">Biaya layanan</span><span class="font-mono font-semibold text-ink">' + rupiah(fee) + '</span></div>' +
+        '<div class="flex justify-between text-[12px]"><span class="text-slate-500">Skema</span><span class="font-semibold text-ink">' + (state.feeMode === 'add' ? 'Ditambahkan ke pembayar' : 'Dipotong dari dana') + '</span></div>' +
+      '</div>' +
+
+      '<div class="mt-4 space-y-2">' +
+        '<button id="btn-save-qr" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-[13px] font-semibold text-ink hover:bg-slate-50 transition inline-flex items-center justify-center gap-2">' +
+          icon('download', 'w-4 h-4') + ' Simpan Gambar QRIS' +
+        '</button>' +
+        '<button data-simulate="' + m.id + '" class="w-full rounded-xl bg-trust text-white px-4 py-3.5 text-[13.5px] font-semibold hover:bg-teal-800 transition">' +
+          'Simulasikan Pembayaran QRIS Berhasil' +
+        '</button>' +
+      '</div>' +
+
+      '<p class="mt-3 text-center text-[10.5px] text-slate-400 leading-snug">' +
+        'Ini simulasi. Di produksi, webhook pembayaran diverifikasi HMAC-SHA256 dari PJP berizin Bank Indonesia.' +
+      '</p>' +
+    '</div>'
+  );
+
+  setTimeout(() => {
+    const saveBtn = document.getElementById('btn-save-qr');
+    if (saveBtn) saveBtn.addEventListener('click', downloadQRIS);
+  }, 30);
+}
+
+function simulatePayment(memberId) {
+  const m = state.members.find(x => x.id === memberId);
+  if (!m) return;
+
+  openModal(
+    '<div class="p-8 text-center">' +
+      '<div class="w-14 h-14 mx-auto rounded-2xl border-2 border-slate-200 grid place-items-center">' +
+        '<svg class="w-7 h-7 text-trust spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>' +
+      '</div>' +
+      '<p class="mt-5 text-[15px] font-bold text-ink">Menunggu callback webhook</p>' +
+      '<p class="mt-1.5 text-[12.5px] text-slate-500">Memverifikasi tanda tangan HMAC-SHA256 dari PJP…</p>' +
+      '<div class="mt-4 flex items-center justify-center gap-1.5">' +
+        '<span class="w-1.5 h-1.5 rounded-full bg-trust dot"></span>' +
+        '<span class="w-1.5 h-1.5 rounded-full bg-trust dot" style="animation-delay:.2s"></span>' +
+        '<span class="w-1.5 h-1.5 rounded-full bg-trust dot" style="animation-delay:.4s"></span>' +
+      '</div>' +
+    '</div>'
+  );
+
+  setTimeout(() => {
+    markPaid(memberId, 'qris');
+    showReceipt(memberId);
+  }, 1050);
+}
+
+function markPaid(memberId, type) {
+  const m = state.members.find(x => x.id === memberId);
+  if (!m || m.paid) return;
+
+  const base = state.amount;
+  const fee = type === 'qris' ? feeFor(base) : 0;
+  const paidAmount = type === 'qris'
+    ? (state.feeMode === 'add' ? base + fee : base)
+    : base;
+
+  m.paid = true;
+  m.payType = type;
+  m.paidAt = new Date();
+  m.paidAmount = paidAmount;
+  m.fee = fee;
+
+  const net = paidAmount - fee;
+  state.seq++;
+
+  state.ledger.push({
+    id: 'L' + state.seq,
+    kind: 'payment',
+    direction: 'credit',
+    amount: net,
+    gross: paidAmount,
+    fee: fee,
+    memberId: m.id,
+    payType: type,
+    orderId: 'KT-' + String(state.seq).padStart(4, '0'),
+    time: m.paidAt
+  });
+
+  renderAll();
+}
+
+function showReceipt(memberId) {
+  const m = state.members.find(x => x.id === memberId);
+  if (!m) return;
+
+  const entry = state.ledger.slice().reverse().find(e => e.kind === 'payment' && e.memberId === memberId);
+
+  openModal(
+    '<div class="p-6">' +
+      '<div class="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 grid place-items-center mx-auto">' +
+        icon('check', 'w-7 h-7 text-emerald-600') +
+      '</div>' +
+      '<h3 class="mt-4 text-center text-[18px] font-extrabold text-ink">Pembayaran Terverifikasi</h3>' +
+      '<p class="mt-1.5 text-center text-[12.5px] text-slate-500">Status langsung berubah menjadi LUNAS dan saldo kas bertambah.</p>' +
+
+      '<div class="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2.5">' +
+        '<div class="flex justify-between text-[12.5px]"><span class="text-slate-500">Nama</span><span class="font-semibold text-ink text-right">' + esc(m.name) + '</span></div>' +
+        '<div class="flex justify-between text-[12.5px]"><span class="text-slate-500">Metode</span><span class="font-semibold text-ink">QRIS · ' + (state.feeMode === 'add' ? 'Ditambah ke pembayar' : 'Potong dari dana') + '</span></div>' +
+        '<div class="flex justify-between text-[12.5px]"><span class="text-slate-500">Dibayar</span><span class="font-mono font-semibold text-ink">' + rupiah(m.paidAmount) + '</span></div>' +
+        '<div class="flex justify-between text-[12.5px]"><span class="text-slate-500">Biaya layanan</span><span class="font-mono font-semibold text-ink">' + rupiah(m.fee) + '</span></div>' +
+        '<div class="h-px bg-slate-200"></div>' +
+        '<div class="flex justify-between text-[13px]"><span class="font-semibold text-ink">Masuk ke kas</span><span class="font-mono font-extrabold text-emerald-600">' + rupiah(entry ? entry.amount : 0) + '</span></div>' +
+        '<div class="flex justify-between text-[11px] font-mono text-slate-400"><span>Order ID</span><span>' + esc(entry ? entry.orderId : '—') + '</span></div>' +
+        '<div class="flex justify-between text-[11px] font-mono text-slate-400"><span>Waktu</span><span>' + fmtTime(m.paidAt) + '</span></div>' +
+      '</div>' +
+
+      '<button data-close class="mt-5 w-full rounded-xl bg-ink text-white px-4 py-3.5 text-[13.5px] font-semibold hover:bg-ink600 transition">Tutup &amp; Lihat Buku Kas</button>' +
+
+      '<div class="mt-5 pt-5 border-t border-slate-200 text-center">' +
+        '<p class="text-[12.5px] font-semibold text-ink">Ingin buat halaman patungan seperti ini untuk grup Anda?</p>' +
+        '<a href="#pilot" data-close class="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-trust text-white px-4 py-2.5 text-[12.5px] font-semibold hover:bg-teal-800 transition">' +
+          'Daftar Pilot Gratis' +
+          '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
+        '</a>' +
+      '</div>' +
+    '</div>'
+  );
+}
+
+/* =========================================================
+   TAB 3 ACTIONS
+   ========================================================= */
+function showReminder() {
+  const unpaid = state.members.filter(m => !m.paid);
+  const link = 'https://kasterbuka.id/' + state.slug;
+
+  if (!unpaid.length) {
+    openModal(
+      '<div class="p-7 text-center">' +
+        '<div class="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 grid place-items-center mx-auto">' + icon('check', 'w-7 h-7 text-emerald-600') + '</div>' +
+        '<h3 class="mt-4 text-[17px] font-bold text-ink">Semua anggota sudah lunas</h3>' +
+        '<p class="mt-1.5 text-[12.5px] text-slate-500">Tidak ada yang perlu ditagih. Data diambil langsung dari database, bukan dari perkiraan model.</p>' +
+        '<button data-close class="mt-5 w-full rounded-xl bg-ink text-white px-4 py-3 text-[13px] font-semibold hover:bg-ink600 transition">Tutup</button>' +
+      '</div>'
+    );
+    return;
+  }
+
+  const list = unpaid.map((m, i) => (i + 1) + '. ' + displayName(m)).join('\n');
+  const msg = 'Halo geng 👋\n\n' +
+    'Ini pengingat sopan untuk patungan *' + state.title + '*.\n' +
+    'Yang belum tercatat lunas:\n\n' + list + '\n\n' +
+    'Bisa bayar lewat link ini (QRIS, tanpa install aplikasi, tanpa login):\n' + link + '\n\n' +
+    'Terima kasih ya 🙏';
+
+  openModal(
+    '<div class="p-6">' +
+      '<div class="flex items-center justify-between">' +
+        '<div>' +
+          '<p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">AI + SQL Tool-Calling</p>' +
+          '<h3 class="text-[15px] font-bold text-ink mt-0.5">Draf Pengingat WA Sopan</h3>' +
+        '</div>' +
+        '<button data-close class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 grid place-items-center transition" aria-label="Tutup">' + icon('x', 'w-4 h-4 text-slate-600') + '</button>' +
+      '</div>' +
+      '<p class="mt-2.5 text-[12px] text-slate-500 leading-relaxed">Daftar nama ditarik deterministik dari database (status <span class="font-mono font-semibold">BELUM_BAYAR</span>). AI hanya merangkai bahasa — tidak pernah menghitung angka.</p>' +
+      '<pre id="reminder-text" class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-[12px] leading-relaxed text-slate-700 whitespace-pre-wrap font-mono max-h-60 overflow-y-auto scroll-thin"></pre>' +
+      '<div class="mt-4 flex gap-2">' +
+        '<button data-close class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-[13px] font-semibold text-slate-600 hover:bg-slate-50 transition">Tutup</button>' +
+        '<button id="btn-copy-reminder" class="flex-1 rounded-xl bg-ink text-white px-4 py-3 text-[13px] font-semibold hover:bg-ink600 transition inline-flex items-center justify-center gap-2">' + icon('copy', 'w-4 h-4') + ' Salin Pesan</button>' +
+      '</div>' +
+    '</div>'
+  );
+
+  setTimeout(() => {
+    const el = document.getElementById('reminder-text');
+    if (el) el.textContent = msg;
+    const btn = document.getElementById('btn-copy-reminder');
+    if (btn) btn.addEventListener('click', () => copyText(msg));
+  }, 20);
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast('Pesan disalin ke clipboard')).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); toast('Pesan disalin ke clipboard'); }
+  catch (e) { toast('Gagal menyalin — salin manual dari kotak pesan'); }
+  document.body.removeChild(ta);
+}
+
+function showCashPicker() {
+  const unpaid = state.members.filter(m => !m.paid);
+  if (!unpaid.length) { toast('Semua anggota sudah lunas'); return; }
+
+  openModal(
+    '<div class="p-6">' +
+      '<div class="flex items-center justify-between">' +
+        '<div>' +
+          '<p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Mode Kas Hibrida</p>' +
+          '<h3 class="text-[15px] font-bold text-ink mt-0.5">Catat Tunai Hibrida</h3>' +
+        '</div>' +
+        '<button data-close class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 grid place-items-center transition" aria-label="Tutup">' + icon('x', 'w-4 h-4 text-slate-600') + '</button>' +
+      '</div>' +
+      '<p class="mt-2.5 text-[12px] text-slate-500 leading-relaxed">Untuk anggota yang membayar tunai. Tercatat lengkap dengan cap waktu dan nama verifikator — tetap masuk buku kas append-only.</p>' +
+      '<div class="mt-4 space-y-2 max-h-64 overflow-y-auto scroll-thin">' +
+        unpaid.map(m =>
+          '<button data-cash="' + m.id + '" class="w-full flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3.5 py-3 hover:border-trust hover:bg-teal-50/40 transition">' +
+            '<span class="text-left min-w-0">' +
+              '<span class="block text-[13px] font-semibold text-ink truncate">' + esc(displayName(m)) + '</span>' +
+              '<span class="block text-[11px] font-mono text-slate-400">' + rupiah(state.amount) + ' · tunai</span>' +
+            '</span>' +
+            '<span class="shrink-0 text-[11px] font-bold text-trust">Catat</span>' +
+          '</button>'
+        ).join('') +
+      '</div>' +
+    '</div>'
+  );
+}
+
+/* ---- Receipt (AI Struk-to-Ledger) ---- */
+function getReceipt() {
+  const n = state.members.length || 6;
+  const t = (state.title || '').toLowerCase();
+
+  if (/badminton|mabar|futsal|lari|olahraga|padel/.test(t)) {
+    return {
+      vendor: 'GOR Sejahtera — Sewa Lapangan',
+      items: [
+        { name: 'Sewa Lapangan 1 Jam', qty: 1, price: 100000 },
+        { name: 'Shuttlecock (tube)', qty: 2, price: 40000 },
+        { name: 'Air Mineral 1 Dus', qty: 1, price: 20000 }
+      ]
+    };
+  }
+  if (/bukber|kantor|makan|katering/.test(t)) {
+    return {
+      vendor: 'Katering Bu Sari',
+      items: [
+        { name: 'Nasi Kotak Ayam Geprek', qty: n, price: 28000 },
+        { name: 'Air Mineral 600ml', qty: n, price: 3000 },
+        { name: 'Ongkos Kirim', qty: 1, price: 35000 }
+      ]
+    };
+  }
+  return {
+    vendor: 'Konveksi Berkah Jaya',
+    items: [
+      { name: 'Kain & Jahit Baju Porseni', qty: n, price: 85000 },
+      { name: 'Bordir Nama', qty: n, price: 5000 },
+      { name: 'Ongkos Kirim', qty: 1, price: 20000 }
+    ]
+  };
+}
+
+function startReceiptScan() {
+  if (!state.published) { toast('Terbitkan link dulu di Tab 1'); return; }
+
+  openModal(
+    '<div class="p-8 text-center">' +
+      '<div class="w-14 h-14 mx-auto rounded-2xl border-2 border-slate-200 grid place-items-center">' +
+        '<svg class="w-7 h-7 text-trust spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>' +
+      '</div>' +
+      '<p class="mt-5 text-[15px] font-bold text-ink">Vision OCR membaca foto nota</p>' +
+      '<p class="mt-1.5 text-[12.5px] text-slate-500">Mengekstrak item &amp; nominal, lalu mencocokkan total secara deterministik…</p>' +
+    '</div>'
+  );
+
+  setTimeout(() => {
+    const r = getReceipt();
+    const items = r.items.map(it => ({ name: it.name, qty: it.qty, price: it.price, subtotal: it.qty * it.price }));
+    const total = items.reduce((s, it) => s + it.subtotal, 0);
+    const sumItems = items.reduce((s, it) => s + it.subtotal, 0);
+    const valid = sumItems === total;
+
+    openModal(
+      '<div class="p-6">' +
+        '<div class="flex items-center justify-between">' +
+          '<div>' +
+            '<p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">AI Struk-to-Ledger</p>' +
+            '<h3 class="text-[15px] font-bold text-ink mt-0.5">Draf Entri Pengeluaran</h3>' +
+          '</div>' +
+          '<button data-close class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 grid place-items-center transition" aria-label="Tutup">' + icon('x', 'w-4 h-4 text-slate-600') + '</button>' +
+        '</div>' +
+
+        '<div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">' +
+          '<p class="text-[12.5px] font-bold text-ink">' + esc(r.vendor) + '</p>' +
+          '<div class="mt-3 space-y-2">' +
+            items.map(it =>
+              '<div class="flex items-baseline justify-between gap-3 text-[12px]">' +
+                '<span class="text-slate-600 truncate">' + esc(it.name) + ' <span class="font-mono text-slate-400">× ' + it.qty + '</span></span>' +
+                '<span class="font-mono font-semibold text-ink shrink-0">' + rupiah(it.subtotal) + '</span>' +
+              '</div>'
+            ).join('') +
+          '</div>' +
+          '<div class="mt-3 pt-3 border-t border-slate-200 flex justify-between items-baseline">' +
+            '<span class="text-[12.5px] font-bold text-ink">Total</span>' +
+            '<span class="font-mono font-extrabold text-[17px] text-ink">' + rupiah(total) + '</span>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="mt-3 rounded-lg border px-3 py-2.5 text-[11.5px] font-mono ' +
+          (valid ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-700') + '">' +
+          'sum(item) === total (' + (valid ? 'VALID ✅' : 'SELISIH — perlu koreksi manusia') + ')' +
+        '</div>' +
+
+        '<button id="btn-save-receipt" class="mt-4 w-full rounded-xl bg-ink text-white px-4 py-3.5 text-[13.5px] font-semibold hover:bg-ink600 transition">Konfirmasi Simpan ke Ledger</button>' +
+        '<p class="mt-2 text-center text-[10.5px] text-slate-400">Anda tetap memegang keputusan akhir. AI tidak menulis langsung ke buku kas.</p>' +
+      '</div>'
+    );
+
+    setTimeout(() => {
+      const btn = document.getElementById('btn-save-receipt');
+      if (btn) btn.addEventListener('click', () => saveExpense(r.vendor, items, total));
+    }, 20);
+  }, 1100);
+}
+
+function saveExpense(vendor, items, total) {
+  state.seq++;
+  state.ledger.push({
+    id: 'L' + state.seq,
+    kind: 'expense',
+    direction: 'debit',
+    amount: total,
+    label: vendor,
+    vendor: vendor,
+    items: items,
+    time: new Date()
+  });
+  renderAll();
+  closeModal();
+  toast('Pengeluaran dicatat ke buku kas permanen');
+  const el = document.getElementById('ledger-list');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function showReceiptPhoto(entryId) {
+  const e = state.ledger.find(x => x.id === entryId);
+  if (!e || !e.items) return;
+
+  const total = e.items.reduce((s, it) => s + it.subtotal, 0);
+
+  openModal(
+    '<div class="p-6">' +
+      '<div class="flex items-center justify-between">' +
+        '<h3 class="text-[15px] font-bold text-ink">Foto Nota Tersimpan</h3>' +
+        '<button data-close class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 grid place-items-center transition" aria-label="Tutup">' + icon('x', 'w-4 h-4 text-slate-600') + '</button>' +
+      '</div>' +
+      '<div class="mt-4 rounded-xl border border-slate-200 bg-white p-5 font-mono text-[11.5px] text-slate-600 shadow-sm">' +
+        '<p class="text-center font-bold text-ink text-[12.5px] tracking-wide">' + esc(e.vendor.toUpperCase()) + '</p>' +
+        '<p class="text-center text-[10px] text-slate-400 mt-0.5">' + fmtTime(e.time) + ' · ' + e.id + '</p>' +
+        '<div class="my-3 border-t border-dashed border-slate-300"></div>' +
+        e.items.map(it =>
+          '<div class="flex justify-between gap-2"><span class="truncate">' + esc(it.name) + ' ×' + it.qty + '</span><span class="shrink-0">' + rupiah(it.subtotal).replace('Rp ', '') + '</span></div>'
+        ).join('') +
+        '<div class="my-3 border-t border-dashed border-slate-300"></div>' +
+        '<div class="flex justify-between font-bold text-ink text-[12.5px]"><span>TOTAL</span><span>' + rupiah(total).replace('Rp ', '') + '</span></div>' +
+      '</div>' +
+      '<p class="mt-3 text-center text-[10.5px] text-slate-400">Nota asli tersimpan permanen dan bisa dilihat seluruh anggota grup.</p>' +
+      '<button data-close class="mt-4 w-full rounded-xl bg-ink text-white px-4 py-3 text-[13px] font-semibold hover:bg-ink600 transition">Tutup</button>' +
+    '</div>'
+  );
+}
+
+function showAdjustment(entryId) {
+  const e = state.ledger.find(x => x.id === entryId);
+  if (!e) return;
+
+  openModal(
+    '<div class="p-6">' +
+      '<div class="flex items-center justify-between">' +
+        '<h3 class="text-[15px] font-bold text-ink">Entri Koreksi</h3>' +
+        '<button data-close class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 grid place-items-center transition" aria-label="Tutup">' + icon('x', 'w-4 h-4 text-slate-600') + '</button>' +
+      '</div>' +
+      '<p class="mt-3 text-[12.5px] leading-relaxed text-slate-600">' +
+        'Buku kas ini <span class="font-bold text-ink">append-only</span>. Tidak ada fitur hapus permanen. ' +
+        'Kesalahan dicatat sebagai entri pembalik yang berjejak audit, sehingga riwayatnya tetap terbaca seluruh grup.' +
+      '</p>' +
+      '<div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">' +
+        '<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Entri yang akan dibalik</p>' +
+        '<p class="mt-1.5 text-[13px] font-semibold text-ink">' + esc(e.label) + '</p>' +
+        '<p class="mt-1 text-[12px] font-mono text-amber-600">−' + rupiah(e.amount) + '</p>' +
+      '</div>' +
+      '<button id="btn-post-reversal" class="mt-4 w-full rounded-xl bg-ink text-white px-4 py-3.5 text-[13.5px] font-semibold hover:bg-ink600 transition">Catat Entri Pembalik</button>' +
+      '<button data-close class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-[13px] font-semibold text-slate-600 hover:bg-slate-50 transition">Batalkan</button>' +
+    '</div>'
+  );
+
+  setTimeout(() => {
+    const btn = document.getElementById('btn-post-reversal');
+    if (btn) btn.addEventListener('click', () => {
+      state.seq++;
+      state.ledger.push({
+        id: 'L' + state.seq,
+        kind: 'adjustment',
+        direction: 'credit',
+        amount: e.amount,
+        label: 'KOREKSI PEMBALIK — ' + e.label,
+        time: new Date()
+      });
+      renderAll();
+      closeModal();
+      toast('Entri pembalik dicatat — riwayat tetap utuh');
+    });
+  }, 20);
+}
+
+function showDisburse() {
+  openModal(
+    '<div class="p-6">' +
+      '<div class="flex items-center justify-between">' +
+        '<div>' +
+          '<p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Deferred e-KYC</p>' +
+          '<h3 class="text-[15px] font-bold text-ink mt-0.5">Pencairan Dana</h3>' +
+        '</div>' +
+        '<button data-close class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 grid place-items-center transition" aria-label="Tutup">' + icon('x', 'w-4 h-4 text-slate-600') + '</button>' +
+      '</div>' +
+
+      '<div class="mt-4 space-y-3">' +
+        '<div class="rounded-xl border border-slate-200 bg-slate-50 p-4">' +
+          '<p class="text-[12px] font-bold text-ink">Menerbitkan tautan: instan</p>' +
+          '<p class="mt-1 text-[12px] leading-relaxed text-slate-600">Koordinator bisa membuat halaman patungan dan menerima dana kecil dalam hitungan detik, tanpa hambatan dokumen di awal.</p>' +
+        '</div>' +
+        '<div class="rounded-xl border border-amber-200 bg-amber-50 p-4">' +
+          '<p class="text-[12px] font-bold text-amber-900">Mencairkan dana: wajib e-KYC</p>' +
+          '<p class="mt-1 text-[12px] leading-relaxed text-amber-900">Sebelum pencairan perdana, verifikasi identitas (KTP + rekening bank atas nama sama) dilakukan melalui mitra PJP berizin Bank Indonesia. Berlaku batas transaksi berjenjang sebelum verifikasi.</p>' +
+        '</div>' +
+        '<div class="rounded-xl border border-slate-200 bg-white p-4">' +
+          '<p class="text-[12px] font-bold text-ink">Pencairan ke vendor UMKM</p>' +
+          '<p class="mt-1 text-[12px] leading-relaxed text-slate-600">Dana bisa dicairkan langsung ke vendor (konveksi, katering, pengelola lapangan) sehingga koordinator tidak perlu menalangi dana pribadi.</p>' +
+        '</div>' +
+      '</div>' +
+
+      '<button data-close class="mt-5 w-full rounded-xl bg-ink text-white px-4 py-3.5 text-[13.5px] font-semibold hover:bg-ink600 transition">Mengerti, Tutup</button>' +
+    '</div>'
+  );
+}
+
+/* =========================================================
+   CALCULATOR
+   ========================================================= */
+function updateCalc() {
+  const nominal = +document.getElementById('calc-amount').value;
+  const count = +document.getElementById('calc-count').value;
+
+  const fee = clampFee(nominal);
+  const rate = (fee / nominal) * 100;
+  const payPer = calcMode === 'deduct' ? nominal : nominal + fee;
+  const netPer = calcMode === 'deduct' ? nominal - fee : nominal;
+  const totalFee = fee * count;
+  const totalNet = netPer * count;
+
+  document.getElementById('calc-amount-out').textContent = rupiah(nominal);
+  document.getElementById('calc-count-out').textContent = count + ' orang';
+  document.getElementById('calc-fee').textContent = rupiah(fee);
+  document.getElementById('calc-rate').textContent = rate.toFixed(2).replace('.', ',') + '%';
+  document.getElementById('calc-pay').textContent = rupiah(payPer);
+  document.getElementById('calc-totalfee').textContent = rupiah(totalFee);
+  document.getElementById('calc-net').textContent = rupiah(totalNet);
+
+  const notes = [];
+  if (totalFee > 15000) {
+    notes.push('Biaya layanan acara ini ' + rupiah(totalFee) + '. <span class="font-semibold text-white">Event Pass Rp 15.000/acara</span> memberi laporan audit PDF/Excel + kuota AI nota penuh — sekali bayar per acara.');
+  }
+  if (nominal < 30000) {
+    notes.push('Nominal di bawah Rp 30.000 membuat biaya minimum Rp 1.000 terasa lebih besar (' + rate.toFixed(1).replace('.', ',') + '%). Untuk mabar atau kas rutin, pertimbangkan <span class="font-semibold text-white">Langganan Komunitas Rutin Rp 29.000/bulan</span>.');
+  }
+  if (!notes.length) {
+    notes.push('Biaya layanan proporsional dan masuk akal untuk nominal ini. Tidak ada biaya setup, tidak ada biaya tersembunyi.');
+  }
+
+  const notesEl = document.getElementById('calc-notes');
+  notesEl.innerHTML = notes.map(n =>
+    '<div class="rounded-lg bg-white/10 px-3 py-2.5 text-[11.5px] leading-relaxed text-slate-200">' + n + '</div>'
+  ).join('');
+}
+
+/* =========================================================
+   TOAST
+   ========================================================= */
+let toastTimer = null;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    t.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+  }, 3200);
+}
+
+/* =========================================================
+   EVENT WIRING
+   ========================================================= */
+function wireEvents() {
+  /* Tabs */
+  document.querySelectorAll('[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => setTab(+btn.dataset.tab));
+  });
+  document.querySelectorAll('[data-goto]').forEach(btn => {
+    btn.addEventListener('click', () => setTab(+btn.dataset.goto));
+  });
+
+  /* Presets */
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      loadPreset(btn.dataset.preset);
+      setTab(1);
+      toast('Preset dimuat: ' + PRESETS[btn.dataset.preset].title);
+    });
+  });
+
+  /* Fee mode */
+  document.querySelectorAll('input[name="feemode"]').forEach(r => {
+    r.addEventListener('change', () => {
+      state.feeMode = r.value;
+      renderTab2();
+    });
+  });
+
+  /* Process */
+  document.getElementById('btn-process').addEventListener('click', processChat);
+
+  /* Preview inputs */
+  document.getElementById('pv-title').addEventListener('input', e => {
+    state.title = e.target.value || state.title;
+  });
+  document.getElementById('pv-amount').addEventListener('input', e => {
+    const v = parseInt(e.target.value, 10);
+    if (!isNaN(v) && v >= 1000) {
+      state.amount = v;
+      updateFeeDisplay();
+    }
+  });
+
+  /* Publish */
+  document.getElementById('pv-publish').addEventListener('click', publishLink);
+
+  document.getElementById('pv-copy').addEventListener('click', () => {
+    copyText('https://kasterbuka.id/' + state.slug);
+  });
+  document.getElementById('pv-goto2').addEventListener('click', () => setTab(2));
+
+  /* Privacy toggle */
+  document.querySelectorAll('[data-priv]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.privacy = btn.dataset.priv;
+      document.querySelectorAll('[data-priv]').forEach(b => b.classList.toggle('priv-active', b === btn));
+      renderAll();
+    });
+  });
+
+  /* Search */
+  document.getElementById('t2-search').addEventListener('input', renderMemberList);
+
+  /* Member list click (delegated) */
+  document.getElementById('t2-list').addEventListener('click', e => {
+    const btn = e.target.closest('[data-pay]');
+    if (!btn || btn.disabled) return;
+    confirmPay(btn.dataset.pay);
+  });
+
+  /* Tab 3 actions */
+  document.getElementById('btn-reminder').addEventListener('click', showReminder);
+  document.getElementById('btn-cash').addEventListener('click', showCashPicker);
+  document.getElementById('btn-receipt').addEventListener('click', startReceiptScan);
+  document.getElementById('btn-disburse').addEventListener('click', showDisburse);
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    loadPreset(state.preset);
+    setTab(1);
+    toast('Demo direset ke kondisi awal');
+  });
+
+  /* Ledger actions (delegated) */
+  document.getElementById('ledger-list').addEventListener('click', e => {
+    const photoBtn = e.target.closest('[data-receipt]');
+    if (photoBtn) { showReceiptPhoto(photoBtn.dataset.receipt); return; }
+    const adjBtn = e.target.closest('[data-adjust]');
+    if (adjBtn) { showAdjustment(adjBtn.dataset.adjust); return; }
+  });
+
+  /* Modal delegation */
+  document.getElementById('modal').addEventListener('click', e => {
+    if (e.target.closest('[data-close]') || e.target.matches('[data-close]')) {
+      closeModal();
+      return;
+    }
+    const qrBtn = e.target.closest('[data-qr]');
+    if (qrBtn) { showQRIS(qrBtn.dataset.qr); return; }
+    const simBtn = e.target.closest('[data-simulate]');
+    if (simBtn) { simulatePayment(simBtn.dataset.simulate); return; }
+    const cashBtn = e.target.closest('[data-cash]');
+    if (cashBtn) {
+      markPaid(cashBtn.dataset.cash, 'cash');
+      closeModal();
+      toast('Pembayaran tunai dicatat di buku kas');
+      return;
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  /* Calculator */
+  document.getElementById('calc-amount').addEventListener('input', updateCalc);
+  document.getElementById('calc-count').addEventListener('input', updateCalc);
+  document.querySelectorAll('[data-calcmode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      calcMode = btn.dataset.calcmode;
+      document.querySelectorAll('[data-calcmode]').forEach(b => b.classList.toggle('calcmode-active', b === btn));
+      updateCalc();
+    });
+  });
+
+  /* Pilot form */
+  document.getElementById('pilot-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const nama = document.getElementById('pf-nama').value.trim();
+    const jenis = document.getElementById('pf-jenis').value;
+    const anggota = document.getElementById('pf-anggota').value.trim();
+    const kota = document.getElementById('pf-kota').value.trim();
+    const errEl = document.getElementById('pf-error');
+
+    if (!nama) {
+      errEl.textContent = 'Nama koordinator wajib diisi.';
+      errEl.classList.remove('hidden');
+      document.getElementById('pf-nama').focus();
+      return;
+    }
+    if (!kota) {
+      errEl.textContent = 'Kota wajib diisi.';
+      errEl.classList.remove('hidden');
+      document.getElementById('pf-kota').focus();
+      return;
+    }
+    errEl.classList.add('hidden');
+
+    const msg = 'Halo KasTerbuka, saya ingin mendaftar Pilot 30 Hari.\n\n' +
+      'Nama Koordinator: ' + nama + '\n' +
+      'Jenis Grup: ' + jenis + '\n' +
+      'Jumlah Anggota: ' + (anggota || '-') + '\n' +
+      'Kota: ' + kota + '\n\n' +
+      'Saya siap mengikuti uji coba 30 hari dan memberikan masukan jujur.';
+
+    window.open('https://wa.me/6281234567890?text=' + encodeURIComponent(msg), '_blank');
+    toast('Pesan pilot disiapkan — lanjutkan di WhatsApp');
+  });
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+function init() {
+  loadPreset('porseni');
+  setTab(1);
+  updateCalc();
+  wireEvents();
+  renderAll();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
